@@ -1734,88 +1734,194 @@
     // =========================================================================
     const MAP_HALF = 110;
     let obstacles = [], grassPatches = [], bushes = [], lootItems = [], tracers = [], particles = [], floatTexts = [];
+    let villageRoads = [], utilityPoles = [];
 
     function buildIslandMap() {
       obstacles = []; grassPatches = []; bushes = []; lootItems = []; tracers = []; particles = []; floatTexts = [];
+      villageRoads = []; utilityPoles = [];
 
-      // Coastal sandy beach perimeter & natural grass meadows
-      for (let i = 0; i < 48; i++) {
-        const ang = i * 2.39996, r = 14 + Math.sqrt(i / 48) * 86;
-        const px = Math.cos(ang) * r, pz = Math.sin(ang) * r, s = 6 + (i % 4) * 3.8;
+      // EL PUEBLO: Winding dusty dirt road network matching mapa_1.jpeg
+      const addRoadSeg = (x1, z1, x2, z2, halfW) => {
+        const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz) || 1;
+        const nx = (-dz / len) * halfW, nz = (dx / len) * halfW;
+        villageRoads.push({
+          x1, z1, x2, z2, halfW,
+          verts: [
+            [x1 - nx, 0.018, z1 - nz], [x1 + nx, 0.018, z1 + nz],
+            [x2 + nx, 0.018, z2 + nz], [x2 - nx, 0.018, z2 - nz]
+          ],
+          track1: [
+            [x1 - nx * 0.45, 0.024, z1 - nz * 0.45], [x1 - nx * 0.25, 0.024, z1 - nz * 0.25],
+            [x2 - nx * 0.25, 0.024, z2 - nz * 0.25], [x2 - nx * 0.45, 0.024, z2 - nz * 0.45]
+          ],
+          track2: [
+            [x1 + nx * 0.25, 0.024, z1 + nz * 0.25], [x1 + nx * 0.45, 0.024, z1 + nz * 0.45],
+            [x2 + nx * 0.45, 0.024, z2 + nz * 0.45], [x2 + nx * 0.25, 0.024, z2 + nz * 0.25]
+          ]
+        });
+      };
+
+      // Main South Road -> Central Crossroads -> North Hill (Spawn A to Spawn B)
+      addRoadSeg(-24, -96, -8, -4, 5.2);
+      addRoadSeg(-8, -4, 10, 96, 5.2);
+      // West Road -> Central Crossroads -> East Chokepoint
+      addRoadSeg(-96, 22, -8, -4, 4.8);
+      addRoadSeg(-8, -4, 96, -24, 4.8);
+      // North-West residential loop
+      addRoadSeg(-46, 8, -34, 46, 3.6);
+      addRoadSeg(-34, 46, 4, 42, 3.6);
+      // East Water Tower loop -> Chokepoint
+      addRoadSeg(8, 42, 48, 30, 3.6);
+      addRoadSeg(48, 30, 50, -18, 3.6);
+      // Workshop Alley (South-East)
+      addRoadSeg(-12, -38, 28, -56, 3.6);
+      addRoadSeg(28, -56, 52, -20, 3.6);
+      // South-West Crate Compound access
+      addRoadSeg(-46, 8, -52, -52, 3.6);
+
+      // Dry olive-ochre grass & dusty soil patches (warm sunlit village palette)
+      for (let i = 0; i < 56; i++) {
+        const ang = i * 2.39996, r = 10 + Math.sqrt(i / 56) * 92;
+        const px = Math.cos(ang) * r, pz = Math.sin(ang) * r, s = 5.5 + (i % 4) * 3.2;
         grassPatches.push({
-          verts: [[px - s, 0.01, pz - s], [px + s, 0.01, pz - s], [px + s, 0.01, pz + s], [px - s, 0.01, pz + s]],
-          color: i % 3 === 0 ? "rgba(54, 83, 20, 0.42)" : i % 3 === 1 ? "rgba(101, 163, 13, 0.26)" : "rgba(133, 77, 14, 0.18)"
+          verts: [[px - s, 0.008, pz - s], [px + s, 0.008, pz - s], [px + s, 0.008, pz + s], [px - s, 0.008, pz + s]],
+          color: i % 3 === 0 ? "rgba(104, 110, 62, 0.36)" : i % 3 === 1 ? "rgba(138, 114, 78, 0.32)" : "rgba(86, 94, 52, 0.30)"
         });
       }
 
-      // Realistic Free-Fire Houses (plaster walls, doors, windows, terracotta/slate roofs)
+      // Utility poles with overhead wires along main dirt roads (signature detail from mapa_2 & mapa_3!)
+      utilityPoles = [
+        { x: -19, z: -64 }, { x: -13, z: -26 }, { x: -1, z: 16 }, { x: 7, z: 54 },
+        { x: -54, z: 12 }, { x: 26, z: -12 }, { x: 58, z: -19 }
+      ];
+
+      // 1. ICONIC WATER TOWER OVERLOOK (Center-East, landmark visible from whole village!)
+      obstacles.push({
+        x: 17, y: 0, z: 14, w: 6.5, h: 16.5, d: 6.5,
+        color: "#64748b", roofColor: "#94a3b8", type: "watertower"
+      });
+
+      // Blue Corrugated Workshop Shed next to Water Tower
+      obstacles.push({
+        x: 34, y: 0, z: 12, w: 8.5, h: 4.8, d: 11,
+        color: "#526f82", roofColor: "#3b5364", type: "shed"
+      });
+
+      // 2. EL PUEBLO VILLAGE HOUSES (matching exact blueprint positions & weathered look!)
       const houses = [
-        { x: -24, z: -22, w: 12, h: 6.5, d: 10, color: "#e7e5e4", roofColor: "#9a3412" },
-        { x: 24,  z: -26, w: 13, h: 7.0, d: 11, color: "#f1f5f9", roofColor: "#1e3a8a" },
-        { x: -28, z: 24,  w: 11, h: 6.2, d: 12, color: "#fef3c7", roofColor: "#991b1b" },
-        { x: 26,  z: 22,  w: 12, h: 6.8, d: 10, color: "#e2e8f0", roofColor: "#166534" },
-        { x: 0,   z: -56, w: 15, h: 7.5, d: 11, color: "#f5f5f4", roofColor: "#7c2d12" },
-        { x: 0,   z: 58,  w: 14, h: 7.2, d: 10, color: "#e5e7eb", roofColor: "#334155" },
-        { x: -64, z: -4,  w: 11, h: 6.4, d: 13, color: "#fef9c3", roofColor: "#854d0e" },
-        { x: 64,  z: 4,   w: 11, h: 6.4, d: 13, color: "#e2e8f0", roofColor: "#475569" }
+        { x: -52, z: 40,  w: 13, h: 5.8, d: 11, color: "#c2b29b", roofColor: "#8c4a32", flatRoof: true },  // #1 NW
+        { x: -12, z: 56,  w: 13, h: 6.4, d: 11, color: "#bfb39f", roofColor: "#78716c", flatRoof: true },  // #2 N-Center (2-story concrete)
+        { x: -20, z: 18,  w: 12, h: 5.6, d: 11, color: "#c7b299", roofColor: "#8c5138", flatRoof: false }, // #3 Center-W
+        { x: 38,  z: 48,  w: 15, h: 5.8, d: 11, color: "#cbbba4", roofColor: "#a1492c", flatRoof: false }, // #7 NE
+        { x: 66,  z: 10,  w: 12, h: 6.0, d: 15, color: "#c9baa3", roofColor: "#9a4529", flatRoof: false }, // #5 North Residential (East)
+        { x: -66, z: -10, w: 12, h: 5.8, d: 14, color: "#c4b097", roofColor: "#9e482c", flatRoof: false }, // #4 Crate Compound (West)
+        { x: -34, z: -18, w: 14, h: 5.6, d: 11, color: "#bdb29e", roofColor: "#7a7066", flatRoof: true },  // #1 SW Inner
+        { x: -42, z: -56, w: 13, h: 5.8, d: 12, color: "#c4b39c", roofColor: "#8f4e34", flatRoof: false }, // #4 SW Corner
+        { x: 4,   z: -26, w: 13, h: 6.2, d: 11, color: "#c6b298", roofColor: "#914b31", flatRoof: false }, // #7 Center-S
+        { x: -4,  z: -64, w: 13, h: 5.6, d: 11, color: "#beb3a0", roofColor: "#6d6860", flatRoof: true },  // #8 South-Center
+        { x: 36,  z: -38, w: 11, h: 5.6, d: 13, color: "#c2b6a2", roofColor: "#7a533e", flatRoof: true },  // #9 Workshop Alley
+        { x: 64,  z: -46, w: 11, h: 6.4, d: 11, color: "#bdb09c", roofColor: "#6f685f", flatRoof: true }   // #10 Sniper Perch (SE)
       ];
       houses.forEach(h => obstacles.push({ ...h, y: 0, type: "house" }));
 
-      // Solid Military Supply Crates & Concrete Cover Barriers (tall enough to provide real cover!)
-      const crates = [
-        { x: -9,  z: -9,  w: 3.4, h: 2.3, d: 3.4 },
-        { x: 9,   z: 9,   w: 3.4, h: 2.3, d: 3.4 },
-        { x: -10, z: 11,  w: 4.8, h: 2.0, d: 1.5 },
-        { x: 10,  z: -11, w: 4.8, h: 2.0, d: 1.5 },
-        { x: -42, z: -38, w: 3.8, h: 2.4, d: 3.8 },
-        { x: 44,  z: -40, w: 3.8, h: 2.4, d: 3.8 },
-        { x: -42, z: 42,  w: 3.8, h: 2.4, d: 3.8 },
-        { x: 42,  z: 42,  w: 3.8, h: 2.4, d: 3.8 }
-      ];
-      crates.forEach(c => obstacles.push({ ...c, y: 0, color: "#92400e", roofColor: "#b45309", type: "crate" }));
+      // 3. HEAVY COVER: Shipping Containers (Teal SW & Rusty Red South Workshop Alley)
+      obstacles.push({ x: -66, y: 0, z: -46, w: 4.2, h: 3.1, d: 9.2, color: "#3d6b6d", roofColor: "#2f5355", type: "container" });
+      obstacles.push({ x: 22,  y: 0, z: -76, w: 9.2, h: 3.1, d: 4.2, color: "#8c3b2b", roofColor: "#722e21", type: "container" });
 
-      // Natural Boulders
-      for (let i = 0; i < 16; i++) {
-        const ang = (i / 16) * Math.PI * 2 + 0.25, rad = 36 + (i % 3) * 20;
+      // 4. HEAVY COVER: Rusted Village Pickup & Flatbed Trucks (mapa_1, mapa_2, mapa_3, mapa_5!)
+      const trucks = [
+        { x: -78, z: -2,  w: 3.0, h: 2.3, d: 6.2, color: "#8c5239", roofColor: "#6b3e2b" }, // West road pickup
+        { x: -3,  z: -8,  w: 6.4, h: 2.5, d: 3.0, color: "#6f776c", roofColor: "#585f56" }, // Central Crossroads flatbed
+        { x: 42,  z: 74,  w: 6.0, h: 2.3, d: 3.0, color: "#8c5239", roofColor: "#6b3e2b" }, // North-East hill pickup
+        { x: 52,  z: -74, w: 6.0, h: 2.3, d: 3.0, color: "#7d4b37", roofColor: "#5e3829" }  // South-East road pickup
+      ];
+      trucks.forEach(t => obstacles.push({ ...t, y: 0, type: "truck" }));
+
+      // 5. TACTICAL COVER: Low Concrete/Stone Compound Walls
+      const walls = [
+        { x: -46, z: 24,  w: 12,  h: 1.8, d: 1.1 },
+        { x: -24, z: 62,  w: 1.1, h: 1.8, d: 12  },
+        { x: 58,  z: 24,  w: 12,  h: 1.8, d: 1.1 },
+        { x: 74,  z: -8,  w: 12,  h: 1.8, d: 1.1 },
+        { x: -56, z: -30, w: 1.1, h: 1.8, d: 12  },
+        { x: -16, z: -48, w: 1.1, h: 1.8, d: 10  },
+        { x: 14,  z: -82, w: 14,  h: 1.8, d: 1.1 }
+      ];
+      walls.forEach(wl => obstacles.push({ ...wl, y: 0, color: "#9c9487", roofColor: "#b5ada0", type: "wall" }));
+
+      // 6. TACTICAL COVER: Sandbag Barricades (Central Crossroads, Water Tower, Chokepoint)
+      const sandbags = [
+        { x: -16, z: -12, w: 4.6, h: 1.45, d: 1.4 },
+        { x: 4,   z: 4,   w: 4.6, h: 1.45, d: 1.4 },
+        { x: 26,  z: 24,  w: 5.0, h: 1.45, d: 1.4 },
+        { x: 32,  z: -6,  w: 5.0, h: 1.45, d: 1.4 },
+        { x: 56,  z: -28, w: 1.5, h: 1.45, d: 5.2 }, // East Chokepoint
+        { x: 52,  z: -42, w: 4.8, h: 1.45, d: 1.4 }
+      ];
+      sandbags.forEach(sb => obstacles.push({ ...sb, y: 0, color: "#a8926d", roofColor: "#bca782", type: "sandbag" }));
+
+      // 7. LIGHT COVER: Wooden Supply Crates & Oil Barrels
+      const crates = [
+        { x: -64, z: -26, w: 3.4, h: 2.2, d: 3.4 }, // Crate Compound
+        { x: -58, z: -34, w: 3.0, h: 2.0, d: 3.0 },
+        { x: -12, z: -14, w: 2.8, h: 2.0, d: 2.8 }, // Central Crossroads
+        { x: 56,  z: 36,  w: 3.2, h: 2.1, d: 3.2 }, // NE Residential
+        { x: -20, z: 68,  w: 3.2, h: 2.1, d: 3.2 },
+        { x: 34,  z: -68, w: 3.2, h: 2.1, d: 3.2 }  // Workshop Alley
+      ];
+      crates.forEach(c => obstacles.push({ ...c, y: 0, color: "#8c6239", roofColor: "#a6794b", type: "crate" }));
+
+      const barrels = [
+        { x: -15, z: -15, color: "#8c3a2b" }, { x: -10, z: 10, color: "#2b5270" },
+        { x: 14,  z: -22, color: "#8c3a2b" }, { x: 46,  z: -32, color: "#2b5270" },
+        { x: -56, z: -18, color: "#8c3a2b" }, { x: 28,  z: 40,  color: "#2b5270" }
+      ];
+      barrels.forEach(br => obstacles.push({ x: br.x, y: 0, z: br.z, w: 1.1, h: 1.45, d: 1.1, color: br.color, roofColor: "#475569", type: "barrel" }));
+
+      // 8. PERIMETER CLIFFS & BOULDERS (framing El Pueblo village like mapa_1!)
+      for (let i = 0; i < 20; i++) {
+        const ang = (i / 20) * Math.PI * 2 + 0.15;
+        const rad = 86 + (i % 3) * 8;
         const rx = Math.cos(ang) * rad, rz = Math.sin(ang) * rad;
-        if (!collidesAnyBox(rx, rz, 4.5) && Math.abs(rx) > 9 && Math.abs(rz) > 9) {
-          obstacles.push({ x: rx, y: 0, z: rz, w: 4.2, h: 2.8, d: 3.8, color: "#57534e", roofColor: "#78716c", type: "rock" });
+        if (!collidesAnyBox(rx, rz, 5.0)) {
+          obstacles.push({ x: rx, y: 0, z: rz, w: 7.5 + (i % 3) * 2.5, h: 4.5 + (i % 2) * 2.0, d: 6.5, color: "#8c775c", roofColor: "#a89478", type: "rock" });
         }
       }
 
-      // Mix of Tropical Palm Trees & Lush Forest Trees
-      for (let i = 0; i < 38; i++) {
-        const ang = i * 2.39996, rad = 22 + Math.sqrt(i / 38) * 76;
-        const tx = Math.cos(ang) * rad, tz = Math.sin(ang) * rad;
-        if (!collidesAnyBox(tx, tz, 4.0) && Math.abs(tx) > 8.5 && Math.abs(tz) > 8.5) {
-          const isPalm = i % 3 === 0;
+      // 9. ACACIA TREES & TROPICAL PALM TREES (matching mapa_1..mapa_5!)
+      const fixedTrees = [
+        { x: 24, z: 20, palm: false }, { x: -38, z: 68, palm: false }, { x: -78, z: 54, palm: true },
+        { x: -86, z: 36, palm: false }, { x: 84, z: 42, palm: false }, { x: 76, z: 66, palm: true },
+        { x: 82, z: -14, palm: false }, { x: 74, z: -60, palm: false }, { x: -78, z: -66, palm: true },
+        { x: -50, z: -84, palm: true }, { x: 4, z: 82, palm: false }, { x: 54, z: 82, palm: true },
+        { x: -86, z: -26, palm: false }, { x: 18, z: -88, palm: false }
+      ];
+      fixedTrees.forEach((t, i) => {
+        if (!collidesAnyBox(t.x, t.z, 2.5)) {
           obstacles.push({
-            x: tx, y: 0, z: tz,
-            w: isPalm ? 1.0 : 1.35,
-            h: isPalm ? 8.2 : 6.6,
-            d: isPalm ? 1.0 : 1.35,
-            color: isPalm ? "#78350f" : "#5c3a21",
-            roofColor: isPalm ? "#16a34a" : (i % 2 === 0 ? "#15803d" : "#166534"),
-            type: isPalm ? "palm" : "tree"
+            x: t.x, y: 0, z: t.z,
+            w: t.palm ? 0.9 : 1.3, h: t.palm ? 9.0 : 7.0, d: t.palm ? 0.9 : 1.3,
+            color: "#6b4c33", roofColor: t.palm ? "#4d6b35" : (i % 2 === 0 ? "#4f6632" : "#5e733b"),
+            type: t.palm ? "palm" : "tree"
           });
         }
-      }
+      });
 
-      // Low decorative grass bushes (walk-through, adds rich landscape depth)
-      for (let i = 0; i < 45; i++) {
-        const ang = i * 1.85, rad = 12 + Math.sqrt(i / 45) * 84;
+      // Dry savanna / village grass tufts & shrubs
+      for (let i = 0; i < 52; i++) {
+        const ang = i * 1.85, rad = 14 + Math.sqrt(i / 52) * 86;
         const bx = Math.cos(ang) * rad, bz = Math.sin(ang) * rad;
-        if (!collidesAnyBox(bx, bz, 2.0) && Math.abs(bx) > 7.5 && Math.abs(bz) > 7.5) {
-          bushes.push({ x: bx, z: bz, size: 0.75 + (i % 3) * 0.25, color: i % 2 === 0 ? "#166534" : "#3f6212" });
+        if (!collidesAnyBox(bx, bz, 2.0)) {
+          bushes.push({ x: bx, z: bz, size: 0.7 + (i % 3) * 0.22, color: i % 2 === 0 ? "#5a6938" : "#737043" });
         }
       }
 
-      // Loot Pickups
+      // 10. LOOT PICKUPS scattered in alleys, compounds & crossroads
       const weaponKeys = ["M4A1", "MP40", "M1887", "AWM"];
       for (let i = 0; i < 28; i++) {
         let lx, lz, tries = 0;
         do {
-          const ang = Math.random() * Math.PI * 2, r = 8 + Math.random() * 76;
+          const ang = Math.random() * Math.PI * 2, r = 6 + Math.random() * 74;
           lx = Math.cos(ang) * r; lz = Math.sin(ang) * r; tries++;
         } while (collidesAnyBox(lx, lz, 2.2) && tries < 25);
 
@@ -1917,8 +2023,8 @@
       const maxHp = 100 + (c.hpBonus || 0);
       player = {
         name: "Tú (" + c.name + ")", charDef: c,
-        x: (Math.random() - 0.5) * 30, y: 44, z: (Math.random() - 0.5) * 30, vy: 0,
-        yaw: Math.random() * Math.PI * 2, pitch: -0.18,
+        x: -14 + (Math.random() - 0.5) * 6, y: 44, z: -32 + (Math.random() - 0.5) * 6, vy: 0,
+        yaw: 0.48, pitch: -0.14,
         hp: maxHp, maxHp, armor: 40 + (c.armorBonus || 0), maxArmor: 100, medkits: 1 + (c.medkitBonus || 0),
         weapons: [createWeaponState("M4A1"), createWeaponState("M1887")], activeSlot: 0,
         fireCooldown: 0, reloadTimer: 0, medkitTimer: 0, muzzleFlash: 0,
@@ -2426,110 +2532,94 @@
       const horizonY = H * 0.5 + Math.tan(player.pitch) * focal;
       const wrapShift = ((player.yaw / (Math.PI * 2)) % 1 + 1) % 1;
 
-      // 1. Rich Atmospheric Sky + Sun Glow + Lens Flare + Volumetric Clouds
+      // 1. Warm Sun-Drenched Dusty Village Sky (mapa_2..mapa_5 palette)
       const skyBottom = Math.max(10, Math.min(H, horizonY + 4));
       const skyGrad = ctx.createLinearGradient(0, 0, 0, skyBottom);
-      skyGrad.addColorStop(0, "#0c4a6e");
-      skyGrad.addColorStop(0.4, "#0284c7");
-      skyGrad.addColorStop(0.78, "#7dd3fc");
-      skyGrad.addColorStop(0.95, "#e0f2fe");
-      skyGrad.addColorStop(1, "#fef3c7");
+      skyGrad.addColorStop(0, "#5c86a3");
+      skyGrad.addColorStop(0.42, "#8db1c7");
+      skyGrad.addColorStop(0.76, "#cbd9de");
+      skyGrad.addColorStop(0.94, "#e8dec8");
+      skyGrad.addColorStop(1, "#dfd0b4");
       ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, W, skyBottom);
 
-      const sunX = (((0.18 - wrapShift) % 1 + 1) % 1) * W * 1.4 - W * 0.2, sunY = horizonY - H * 0.28;
-      if (sunY > -150 && sunY < horizonY + 40) {
-        const sunGrad = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, H * 0.22);
-        sunGrad.addColorStop(0, "rgba(255, 253, 240, 1)");
-        sunGrad.addColorStop(0.18, "rgba(253, 224, 71, 0.65)");
-        sunGrad.addColorStop(0.5, "rgba(251, 191, 36, 0.16)");
-        sunGrad.addColorStop(1, "rgba(251, 191, 36, 0)");
-        ctx.fillStyle = sunGrad; ctx.beginPath(); ctx.arc(sunX, sunY, H * 0.22, 0, Math.PI * 2); ctx.fill();
+      // Warm Golden Sun & Atmospheric Glow
+      const sunX = (((0.16 - wrapShift) % 1 + 1) % 1) * W * 1.4 - W * 0.2, sunY = horizonY - H * 0.26;
+      if (sunY > -160 && sunY < horizonY + 40) {
+        const sunGrad = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, H * 0.28);
+        sunGrad.addColorStop(0, "rgba(255, 252, 238, 0.96)");
+        sunGrad.addColorStop(0.18, "rgba(253, 230, 168, 0.52)");
+        sunGrad.addColorStop(0.55, "rgba(245, 212, 148, 0.14)");
+        sunGrad.addColorStop(1, "rgba(245, 212, 148, 0)");
+        ctx.fillStyle = sunGrad; ctx.beginPath(); ctx.arc(sunX, sunY, H * 0.28, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Layered Clouds (shaded underside + bright sunlit top)
-      for (let i = 0; i < 9; i++) {
-        const cx = ((((i * 0.125 + 0.03) - wrapShift) % 1 + 1) % 1) * W * 1.35 - W * 0.15;
-        const cy = horizonY - H * (0.12 + (i % 3) * 0.085), cr = H * (0.034 + (i % 2) * 0.015);
-        ctx.fillStyle = "rgba(148, 163, 184, 0.35)";
-        ctx.beginPath(); ctx.arc(cx, cy + cr * 0.22, cr * 0.95, 0, Math.PI * 2); ctx.arc(cx + cr * 0.9, cy + cr * 0.15, cr * 1.05, 0, Math.PI * 2); ctx.arc(cx + cr * 1.85, cy + cr * 0.25, cr * 0.8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-        ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.arc(cx + cr * 0.9, cy - cr * 0.22, cr * 1.15, 0, Math.PI * 2); ctx.arc(cx + cr * 1.9, cy + cr * 0.06, cr * 0.85, 0, Math.PI * 2); ctx.fill();
+      // Soft Haze Clouds
+      for (let i = 0; i < 7; i++) {
+        const cx = ((((i * 0.15 + 0.05) - wrapShift) % 1 + 1) % 1) * W * 1.35 - W * 0.15;
+        const cy = horizonY - H * (0.14 + (i % 3) * 0.08), cr = H * (0.03 + (i % 2) * 0.014);
+        ctx.fillStyle = "rgba(255, 250, 240, 0.45)";
+        ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.arc(cx + cr * 1.1, cy - cr * 0.15, cr * 1.2, 0, Math.PI * 2); ctx.arc(cx + cr * 2.2, cy + cr * 0.05, cr * 0.9, 0, Math.PI * 2); ctx.fill();
       }
 
-      // 2. Three-Layer Atmospheric Mountains + Distant Ocean Strip
-      ctx.fillStyle = "rgba(51, 65, 85, 0.36)";
+      // 2. Dry Sunlit Foothills & Ridges Surrounding El Pueblo (mapa_2 & mapa_5)
+      ctx.fillStyle = "rgba(148, 134, 112, 0.52)";
       ctx.beginPath(); ctx.moveTo(0, horizonY + 2);
-      for (let i = -2; i <= 14; i++) ctx.lineTo(((i / 10) - wrapShift) * W * 1.4, horizonY - (H * 0.085 + Math.sin(i * 1.7) * H * 0.042 + Math.cos(i * 3.1) * H * 0.022));
+      for (let i = -2; i <= 14; i++) ctx.lineTo(((i / 10) - wrapShift) * W * 1.4, horizonY - (H * 0.095 + Math.sin(i * 1.7) * H * 0.045 + Math.cos(i * 3.1) * H * 0.02));
       ctx.lineTo(W, horizonY + 2); ctx.closePath(); ctx.fill();
 
-      ctx.fillStyle = "rgba(30, 82, 72, 0.45)";
+      ctx.fillStyle = "rgba(130, 112, 82, 0.72)";
       ctx.beginPath(); ctx.moveTo(0, horizonY + 2);
-      for (let i = -2; i <= 15; i++) ctx.lineTo(((i / 10.5) - wrapShift * 1.08) * W * 1.4, horizonY - (H * 0.05 + Math.sin(i * 2.1 + 2) * H * 0.025));
+      for (let i = -2; i <= 15; i++) ctx.lineTo(((i / 10.5) - wrapShift * 1.08) * W * 1.4, horizonY - (H * 0.058 + Math.sin(i * 2.1 + 2) * H * 0.026));
       ctx.lineTo(W, horizonY + 2); ctx.closePath(); ctx.fill();
 
-      ctx.fillStyle = "rgba(54, 83, 20, 0.65)";
+      ctx.fillStyle = "rgba(96, 98, 62, 0.82)";
       ctx.beginPath(); ctx.moveTo(0, horizonY + 2);
-      for (let i = -2; i <= 16; i++) ctx.lineTo(((i / 11) - wrapShift * 1.18) * W * 1.4, horizonY - (H * 0.024 + Math.sin(i * 2.5 + 1) * H * 0.014));
+      for (let i = -2; i <= 16; i++) ctx.lineTo(((i / 11) - wrapShift * 1.18) * W * 1.4, horizonY - (H * 0.028 + Math.sin(i * 2.5 + 1) * H * 0.015));
       ctx.lineTo(W, horizonY + 2); ctx.closePath(); ctx.fill();
 
-      // 3. Ocean Horizon + Natural Meadow Ground
+      // 3. Sun-Baked Dusty Village Earth Ground
       const groundTop = Math.max(0, Math.min(H, horizonY));
-      ctx.fillStyle = "#0284c7";
-      ctx.fillRect(0, groundTop, W, Math.max(4, H * 0.025));
-
       const grdGrad = ctx.createLinearGradient(0, groundTop, 0, H);
-      grdGrad.addColorStop(0, "#4d7c0f"); grdGrad.addColorStop(0.15, "#3f6212"); grdGrad.addColorStop(0.55, "#4d7c0f"); grdGrad.addColorStop(1, "#2f4f12");
-      ctx.fillStyle = grdGrad; ctx.fillRect(0, groundTop + 2, W, H - groundTop);
+      grdGrad.addColorStop(0, "#9c8763");
+      grdGrad.addColorStop(0.18, "#a88f68");
+      grdGrad.addColorStop(0.55, "#b39970");
+      grdGrad.addColorStop(1, "#8c7552");
+      ctx.fillStyle = grdGrad; ctx.fillRect(0, groundTop, W, H - groundTop);
 
-      // Sandy beach edges around the outer island boundary
-      drawProjectedQuad(cam, W, H, focal, [[-MAP_HALF - 18, 0.005, -MAP_HALF - 18], [MAP_HALF + 18, 0.005, -MAP_HALF - 18], [MAP_HALF + 18, 0.005, -MAP_HALF + 6], [-MAP_HALF - 18, 0.005, -MAP_HALF + 6]], "#d6c29f", null);
-      drawProjectedQuad(cam, W, H, focal, [[-MAP_HALF - 18, 0.005, MAP_HALF - 6], [MAP_HALF + 18, 0.005, MAP_HALF - 6], [MAP_HALF + 18, 0.005, MAP_HALF + 18], [-MAP_HALF - 18, 0.005, MAP_HALF + 18]], "#d6c29f", null);
-
+      // Dry olive-ochre grass patches
       for (let i = 0; i < grassPatches.length; i++) drawProjectedQuad(cam, W, H, focal, grassPatches[i].verts, grassPatches[i].color, null);
 
-      // Paved Asphalt Crossroads + Concrete Sidewalks + Zebra Crosswalks + Yellow Lane Lines
-      drawProjectedQuad(cam, W, H, focal, [[-6.4, 0.015, -96], [6.4, 0.015, -96], [6.4, 0.015, 96], [-6.4, 0.015, 96]], "#94a3b8", null);
-      drawProjectedQuad(cam, W, H, focal, [[-96, 0.015, -6.4], [96, 0.015, -6.4], [96, 0.015, 6.4], [-96, 0.015, 6.4]], "#94a3b8", null);
-      drawProjectedQuad(cam, W, H, focal, [[-5.0, 0.02, -96], [5.0, 0.02, -96], [5.0, 0.02, 96], [-5.0, 0.02, 96]], "#27303f", null);
-      drawProjectedQuad(cam, W, H, focal, [[-96, 0.02, -5.0], [96, 0.02, -5.0], [96, 0.02, 5.0], [-96, 0.02, 5.0]], "#27303f", null);
-
-      // Zebra crosswalk stripes at the central intersection
-      for (let s = -3.8; s <= 3.8; s += 1.9) {
-        drawProjectedQuad(cam, W, H, focal, [[s - 0.45, 0.028, 5.5], [s + 0.45, 0.028, 5.5], [s + 0.45, 0.028, 8.2], [s - 0.45, 0.028, 8.2]], "#e2e8f0", null);
-        drawProjectedQuad(cam, W, H, focal, [[s - 0.45, 0.028, -8.2], [s + 0.45, 0.028, -8.2], [s + 0.45, 0.028, -5.5], [s - 0.45, 0.028, -5.5]], "#e2e8f0", null);
-        drawProjectedQuad(cam, W, H, focal, [[5.5, 0.028, s - 0.45], [8.2, 0.028, s - 0.45], [8.2, 0.028, s + 0.45], [5.5, 0.028, s + 0.45]], "#e2e8f0", null);
-        drawProjectedQuad(cam, W, H, focal, [[-8.2, 0.028, s - 0.45], [-5.5, 0.028, s - 0.45], [-5.5, 0.028, s + 0.45], [-8.2, 0.028, s + 0.45]], "#e2e8f0", null);
+      // Winding Dusty Village Dirt Roads + Subtle Tire Tracks (matching mapa_1..mapa_5!)
+      for (let i = 0; i < villageRoads.length; i++) {
+        const rd = villageRoads[i];
+        drawProjectedQuad(cam, W, H, focal, rd.verts, "#c7af88", null);
+        drawProjectedQuad(cam, W, H, focal, rd.track1, "rgba(128, 102, 70, 0.34)", null);
+        drawProjectedQuad(cam, W, H, focal, rd.track2, "rgba(128, 102, 70, 0.34)", null);
       }
 
-      for (let d = -84; d <= 84; d += 12) {
-        if (Math.abs(d) < 10) continue;
-        drawProjectedQuad(cam, W, H, focal, [[-0.2, 0.03, d - 2.6], [0.2, 0.03, d - 2.6], [0.2, 0.03, d + 2.6], [-0.2, 0.03, d + 2.6]], "#facc15", null);
-        drawProjectedQuad(cam, W, H, focal, [[d - 2.6, 0.03, -0.2], [d + 2.6, 0.03, -0.2], [d + 2.6, 0.03, 0.2], [d - 2.6, 0.03, 0.2]], "#facc15", null);
-      }
-
-      // Ground cast shadows under buildings & crates for grounded 3D realism!
+      // Ground cast shadows under buildings, containers, trucks & crates
       for (let i = 0; i < obstacles.length; i++) {
         const o = obstacles[i];
-        if (o.type === "house" || o.type === "crate") {
-          const sx = o.w * 0.5, sz = o.d * 0.5, sh = o.h * 0.42;
+        if (o.type === "house" || o.type === "crate" || o.type === "container" || o.type === "truck" || o.type === "shed") {
+          const sx = o.w * 0.5, sz = o.d * 0.5, sh = o.h * 0.45;
           drawProjectedQuad(cam, W, H, focal, [
-            [o.x - sx + sh * 0.6, 0.025, o.z - sz + sh * 0.4],
-            [o.x + sx + sh * 0.8, 0.025, o.z - sz + sh * 0.4],
-            [o.x + sx + sh * 0.8, 0.025, o.z + sz + sh * 0.6],
-            [o.x - sx + sh * 0.6, 0.025, o.z + sz + sh * 0.6]
-          ], "rgba(0, 0, 0, 0.24)", null);
+            [o.x - sx + sh * 0.65, 0.028, o.z - sz + sh * 0.42],
+            [o.x + sx + sh * 0.85, 0.028, o.z - sz + sh * 0.42],
+            [o.x + sx + sh * 0.85, 0.028, o.z + sz + sh * 0.62],
+            [o.x - sx + sh * 0.65, 0.028, o.z + sz + sh * 0.62]
+          ], "rgba(35, 25, 15, 0.28)", null);
         }
       }
 
       const drawList = [];
 
-      function pushQuad(verts, fill, stroke = "rgba(15,23,42,0.35)", depthBias = 0) {
+      function pushQuad(verts, fill, stroke = "rgba(30,24,18,0.32)", depthBias = 0) {
         const cPts = verts.map(v => worldToCam(cam, v[0], v[1], v[2]));
         let maxZ = -1e9, avgZ = 0;
         for (let i = 0; i < cPts.length; i++) { if (cPts[i].z > maxZ) maxZ = cPts[i].z; avgZ += cPts[i].z; }
         if (maxZ < 0.25) return;
         avgZ = avgZ / cPts.length + depthBias;
-        if (avgZ > 185) return;
+        if (avgZ > 195) return;
         drawList.push({
           depth: avgZ,
           draw: () => {
@@ -2546,51 +2636,115 @@
         });
       }
 
+      function pushLine3D(pA, pB, color, width = 1.6, depthBias = 0) {
+        const c1 = worldToCam(cam, pA[0], pA[1], pA[2]), c2 = worldToCam(cam, pB[0], pB[1], pB[2]);
+        if (c1.z < 0.2 && c2.z < 0.2) return;
+        const avgZ = (c1.z + c2.z) * 0.5 + depthBias;
+        if (avgZ > 195) return;
+        drawList.push({
+          depth: avgZ,
+          draw: () => {
+            const p1 = c1.z < 0.25 ? lerpNear(c1, c2, 0.25) : c1, p2 = c2.z < 0.25 ? lerpNear(c2, c1, 0.25) : c2;
+            ctx.strokeStyle = color; ctx.lineWidth = width;
+            ctx.beginPath();
+            ctx.moveTo(W * 0.5 + (p1.x / p1.z) * focal, H * 0.5 - (p1.y / p1.z) * focal);
+            ctx.lineTo(W * 0.5 + (p2.x / p2.z) * focal, H * 0.5 - (p2.y / p2.z) * focal);
+            ctx.stroke();
+          }
+        });
+      }
+
+      // Weathered El Pueblo House Details: Exposed Brick Base, Recessed Dark Windows, Wooden Doors & Porches
       function pushHouseWallDetails(o, face, baseDepthBias) {
         const x0 = o.x - o.w * 0.5, x1 = o.x + o.w * 0.5, z0 = o.z - o.d * 0.5, z1 = o.z + o.d * 0.5;
-        const winY0 = 2.6, winY1 = 4.6, eps = 0.04;
+        const winY0 = 2.3, winY1 = 4.1, eps = 0.04;
         if (face === "z0" || face === "z1") {
           const z = face === "z0" ? z0 - eps : z1 + eps;
-          pushQuad([[x0, 0, z], [x1, 0, z], [x1, 0.85, z], [x0, 0.85, z]], "#64748b", null, baseDepthBias);
-          // Wooden Door + frame
-          pushQuad([[o.x - 1.15, 0.05, z], [o.x + 1.15, 0.05, z], [o.x + 1.15, 3.1, z], [o.x - 1.15, 3.1, z]], "#451a03", null, baseDepthBias - 0.04);
-          pushQuad([[o.x - 0.98, 0.08, z], [o.x + 0.98, 0.08, z], [o.x + 0.98, 2.95, z], [o.x - 0.98, 2.95, z]], "#78350f", null, baseDepthBias - 0.06);
+          // Weathered stone/brick base trim
+          pushQuad([[x0, 0, z], [x1, 0, z], [x1, 1.05, z], [x0, 1.05, z]], "#8b634b", null, baseDepthBias);
+          // Weathered Wooden Door + Frame
+          pushQuad([[o.x - 1.15, 0.05, z], [o.x + 1.15, 0.05, z], [o.x + 1.15, 3.0, z], [o.x - 1.15, 3.0, z]], "#3b2416", null, baseDepthBias - 0.04);
+          pushQuad([[o.x - 0.95, 0.08, z], [o.x + 0.95, 0.08, z], [o.x + 0.95, 2.85, z], [o.x - 0.95, 2.85, z]], "#69452c", null, baseDepthBias - 0.06);
+          // Dark shuttered village windows
           [-3.4, 3.4].forEach(off => {
-            pushQuad([[o.x + off - 1.15, winY0, z], [o.x + off + 1.15, winY0, z], [o.x + off + 1.15, winY1, z], [o.x + off - 1.15, winY1, z]], "#f8fafc", "#334155", baseDepthBias - 0.04);
-            pushQuad([[o.x + off - 0.92, winY0 + 0.18, z], [o.x + off + 0.92, winY0 + 0.18, z], [o.x + off + 0.92, winY1 - 0.18, z], [o.x + off - 0.92, winY1 - 0.18, z]], "#0369a1", null, baseDepthBias - 0.07);
-            // Sky reflection highlight on glass
-            pushQuad([[o.x + off - 0.8, winY0 + 0.9, z], [o.x + off + 0.8, winY0 + 0.9, z], [o.x + off + 0.8, winY1 - 0.25, z], [o.x + off - 0.8, winY1 - 0.25, z]], "#7dd3fc", null, baseDepthBias - 0.09);
+            if (Math.abs(off) + 1.3 > o.w * 0.5) return;
+            pushQuad([[o.x + off - 1.1, winY0, z], [o.x + off + 1.1, winY0, z], [o.x + off + 1.1, winY1, z], [o.x + off - 1.1, winY1, z]], "#4a3c30", "#292018", baseDepthBias - 0.04);
+            pushQuad([[o.x + off - 0.88, winY0 + 0.16, z], [o.x + off + 0.88, winY0 + 0.16, z], [o.x + off + 0.88, winY1 - 0.16, z], [o.x + off - 0.88, winY1 - 0.16, z]], "#1e2426", null, baseDepthBias - 0.07);
           });
         } else {
           const x = face === "x0" ? x0 - eps : x1 + eps;
-          pushQuad([[x, 0, z0], [x, 0, z1], [x, 0.85, z1], [x, 0.85, z0]], "#52525b", null, baseDepthBias);
+          pushQuad([[x, 0, z0], [x, 0, z1], [x, 1.05, z1], [x, 1.05, z0]], "#7a5844", null, baseDepthBias);
           [-2.6, 2.6].forEach(off => {
-            pushQuad([[x, winY0, o.z + off - 1.05], [x, winY0, o.z + off + 1.05], [x, winY1, o.z + off + 1.05], [x, winY1, o.z + off - 1.05]], "#e2e8f0", "#334155", baseDepthBias - 0.04);
-            pushQuad([[x, winY0 + 0.18, o.z + off - 0.84], [x, winY0 + 0.18, o.z + off + 0.84], [x, winY1 - 0.18, o.z + off + 0.84], [x, winY1 - 0.18, o.z + off - 0.84]], "#0284c7", null, baseDepthBias - 0.07);
+            if (Math.abs(off) + 1.2 > o.d * 0.5) return;
+            pushQuad([[x, winY0, o.z + off - 1.0], [x, winY0, o.z + off + 1.0], [x, winY1, o.z + off + 1.0], [x, winY1, o.z + off - 1.0]], "#4a3c30", "#292018", baseDepthBias - 0.04);
+            pushQuad([[x, winY0 + 0.16, o.z + off - 0.8], [x, winY0 + 0.16, o.z + off + 0.8], [x, winY1 - 0.16, o.z + off + 0.8], [x, winY1 - 0.16, o.z + off - 0.8]], "#1c2224", null, baseDepthBias - 0.07);
           });
         }
       }
 
-      // Detailed Wooden Supply Crate Slats & Metal Corners
-      function pushCrateDetails(o, face, baseDepthBias) {
+      // Crate planks, Sandbag courses, Container ribs, Stone wall courses
+      function pushPropFaceDetails(o, face, baseDepthBias) {
         const x0 = o.x - o.w * 0.5, x1 = o.x + o.w * 0.5, z0 = o.z - o.d * 0.5, z1 = o.z + o.d * 0.5;
         const y0 = o.y, y1 = o.y + o.h, eps = 0.03;
-        if (face === "z0" || face === "z1") {
-          const z = face === "z0" ? z0 - eps : z1 + eps;
-          pushQuad([[x0 + 0.25, y0 + 0.25, z], [x1 - 0.25, y0 + 0.25, z], [x1 - 0.25, y1 - 0.25, z], [x0 + 0.25, y1 - 0.25, z]], "#b45309", "#451a03", baseDepthBias - 0.03);
-          pushQuad([[x0 + 0.25, (y0 + y1) * 0.5 - 0.1, z], [x1 - 0.25, (y0 + y1) * 0.5 - 0.1, z], [x1 - 0.25, (y0 + y1) * 0.5 + 0.1, z], [x0 + 0.25, (y0 + y1) * 0.5 + 0.1, z]], "#78350f", null, baseDepthBias - 0.05);
-        } else {
-          const x = face === "x0" ? x0 - eps : x1 + eps;
-          pushQuad([[x, y0 + 0.25, z0 + 0.25], [x, y0 + 0.25, z1 - 0.25], [x, y1 - 0.25, z1 - 0.25], [x, y1 - 0.25, z0 + 0.25]], "#92400e", "#451a03", baseDepthBias - 0.03);
-          pushQuad([[x, (y0 + y1) * 0.5 - 0.1, z0 + 0.25], [x, (y0 + y1) * 0.5 - 0.1, z1 - 0.25], [x, (y0 + y1) * 0.5 + 0.1, z1 - 0.25], [x, (y0 + y1) * 0.5 + 0.1, z0 + 0.25]], "#78350f", null, baseDepthBias - 0.05);
+        const isZ = (face === "z0" || face === "z1");
+        const fix = face === "z0" ? z0 - eps : face === "z1" ? z1 + eps : face === "x0" ? x0 - eps : x1 + eps;
+
+        if (o.type === "crate") {
+          if (isZ) {
+            pushQuad([[x0 + 0.22, y0 + 0.22, fix], [x1 - 0.22, y0 + 0.22, fix], [x1 - 0.22, y1 - 0.22, fix], [x0 + 0.22, y1 - 0.22, fix]], "#a6794b", "#4a3119", baseDepthBias - 0.03);
+            pushLine3D([x0 + 0.25, y0 + 0.25, fix], [x1 - 0.25, y1 - 0.25, fix], "#5c3e20", 1.8, baseDepthBias - 0.05);
+          } else {
+            pushQuad([[fix, y0 + 0.22, z0 + 0.22], [fix, y0 + 0.22, z1 - 0.22], [fix, y1 - 0.22, z1 - 0.22], [fix, y1 - 0.22, z0 + 0.22]], "#8f653b", "#4a3119", baseDepthBias - 0.03);
+            pushLine3D([fix, y0 + 0.25, z0 + 0.25], [fix, y1 - 0.25, z1 - 0.25], "#5c3e20", 1.8, baseDepthBias - 0.05);
+          }
+        } else if (o.type === "sandbag") {
+          // Stacked horizontal burlap sandbag seams
+          for (let r = 1; r <= 3; r++) {
+            const ry = y0 + (y1 - y0) * (r / 4);
+            if (isZ) pushLine3D([x0, ry, fix], [x1, ry, fix], "rgba(62, 48, 30, 0.65)", 1.6, baseDepthBias - 0.04);
+            else pushLine3D([fix, ry, z0], [fix, ry, z1], "rgba(62, 48, 30, 0.65)", 1.6, baseDepthBias - 0.04);
+          }
+        } else if (o.type === "container" || o.type === "shed") {
+          // Vertical corrugated metal ribs
+          const span = isZ ? (x1 - x0) : (z1 - z0);
+          const steps = Math.max(3, Math.floor(span / 1.1));
+          for (let k = 1; k < steps; k++) {
+            const t = k / steps;
+            if (isZ) pushLine3D([x0 + span * t, y0 + 0.1, fix], [x0 + span * t, y1 - 0.1, fix], "rgba(15, 23, 30, 0.35)", 1.3, baseDepthBias - 0.04);
+            else pushLine3D([fix, y0 + 0.1, z0 + span * t], [fix, y1 - 0.1, z0 + span * t], "rgba(15, 23, 30, 0.35)", 1.3, baseDepthBias - 0.04);
+          }
+        } else if (o.type === "wall") {
+          // Horizontal concrete block seam
+          const my = (y0 + y1) * 0.5;
+          if (isZ) pushLine3D([x0, my, fix], [x1, my, fix], "rgba(60, 56, 48, 0.45)", 1.2, baseDepthBias - 0.04);
+          else pushLine3D([fix, my, z0], [fix, my, z1], "rgba(60, 56, 48, 0.45)", 1.2, baseDepthBias - 0.04);
         }
       }
 
-      // Decorative grass bushes
+      // Utility Poles & Overhead Power Lines (signature detail from mapa_2 & mapa_3)
+      for (let i = 0; i < utilityPoles.length; i++) {
+        const p = utilityPoles[i];
+        const cp = worldToCam(cam, p.x, 4.5, p.z);
+        if (cp.z > -4 && cp.z < 155) {
+          pushLine3D([p.x, 0, p.z], [p.x, 9.2, p.z], "#5c4632", Math.max(1.5, Math.min(5, 160 / Math.max(8, cp.z))));
+          pushLine3D([p.x - 1.4, 8.6, p.z], [p.x + 1.4, 8.6, p.z], "#4a3827", Math.max(1.2, Math.min(3.5, 110 / Math.max(8, cp.z))));
+        }
+      }
+      // Overhead wires linking poles along roads
+      const wirePairs = [[0,1],[1,2],[2,3],[4,1],[1,5],[5,6]];
+      wirePairs.forEach(([a, b]) => {
+        const pa = utilityPoles[a], pb = utilityPoles[b];
+        if (!pa || !pb) return;
+        const mx = (pa.x + pb.x) * 0.5, mz = (pa.z + pb.z) * 0.5;
+        pushLine3D([pa.x, 8.6, pa.z], [mx, 7.6, mz], "rgba(25, 25, 28, 0.62)", 1.1);
+        pushLine3D([mx, 7.6, mz], [pb.x, 8.6, pb.z], "rgba(25, 25, 28, 0.62)", 1.1);
+      });
+
+      // Dry savanna / village grass shrubs
       for (let i = 0; i < bushes.length; i++) {
         const bu = bushes[i];
         const cp = worldToCam(cam, bu.x, bu.size * 0.45, bu.z);
-        if (cp.z < 0.8 || cp.z > 78) continue;
+        if (cp.z < 0.8 || cp.z > 82) continue;
         drawList.push({
           depth: cp.z,
           draw: () => {
@@ -2601,15 +2755,71 @@
         });
       }
 
+      // Queue ALL Obstacles (Water Tower, Trucks, Houses, Containers, Sandbags, Barrels, Trees, Cliffs)
       for (let i = 0; i < obstacles.length; i++) {
         const o = obstacles[i];
         const cCenter = worldToCam(cam, o.x, o.y + o.h * 0.5, o.z);
-        if (cCenter.z < -o.w - 4 || cCenter.z > 175) continue;
+        if (cCenter.z < -o.w - 6 || cCenter.z > 190) continue;
         const x0 = o.x - o.w * 0.5, x1 = o.x + o.w * 0.5, z0 = o.z - o.d * 0.5, z1 = o.z + o.d * 0.5, y0 = o.y, y1 = o.y + o.h;
 
+        // ---- ICONIC WATER TOWER OVERLOOK (mapa_1, mapa_2, mapa_3, mapa_5!) ----
+        if (o.type === "watertower") {
+          const legTop = 10.5, tankTop = 14.8, roofTop = 16.8;
+          const bx0 = o.x - 2.6, bx1 = o.x + 2.6, bz0 = o.z - 2.6, bz1 = o.z + 2.6;
+          const tx0 = o.x - 1.9, tx1 = o.x + 1.9, tz0 = o.z - 1.9, tz1 = o.z + 1.9;
+          // 4 steel truss legs
+          pushLine3D([bx0, 0, bz0], [tx0, legTop, tz0], "#3f4752", 3.2);
+          pushLine3D([bx1, 0, bz0], [tx1, legTop, tz0], "#3f4752", 3.2);
+          pushLine3D([bx0, 0, bz1], [tx0, legTop, tz1], "#3f4752", 3.2);
+          pushLine3D([bx1, 0, bz1], [tx1, legTop, tz1], "#3f4752", 3.2);
+          // Cross X-bracing
+          pushLine3D([bx0, 0, bz0], [tx1, legTop * 0.55, tz0], "#525b66", 1.8);
+          pushLine3D([bx1, 0, bz0], [tx0, legTop * 0.55, tz0], "#525b66", 1.8);
+          pushLine3D([bx0, 0, bz1], [tx1, legTop * 0.55, tz1], "#525b66", 1.8);
+          pushLine3D([bx1, 0, bz1], [tx0, legTop * 0.55, tz1], "#525b66", 1.8);
+          pushLine3D([tx0, legTop * 0.5, tz0], [tx1, legTop, tz0], "#525b66", 1.6);
+          pushLine3D([tx1, legTop * 0.5, tz0], [tx0, legTop, tz0], "#525b66", 1.6);
+          // Catwalk platform
+          pushQuad([[tx0 - 0.7, legTop, tz0 - 0.7], [tx1 + 0.7, legTop, tz0 - 0.7], [tx1 + 0.7, legTop + 0.4, tz1 + 0.7], [tx0 - 0.7, legTop + 0.4, tz1 + 0.7]], "#475569", "#1e293b");
+          // Galvanized water tank body (octagonal/box faces)
+          pushQuad([[tx0, legTop + 0.4, tz0], [tx1, legTop + 0.4, tz0], [tx1, tankTop, tz0], [tx0, tankTop, tz0]], "#8a949c", "#334155");
+          pushQuad([[tx0, legTop + 0.4, tz1], [tx1, legTop + 0.4, tz1], [tx1, tankTop, tz1], [tx0, tankTop, tz1]], "#9aa4ac", "#334155");
+          pushQuad([[tx0, legTop + 0.4, tz0], [tx0, legTop + 0.4, tz1], [tx0, tankTop, tz1], [tx0, tankTop, tz0]], "#78828a", "#334155");
+          pushQuad([[tx1, legTop + 0.4, tz0], [tx1, legTop + 0.4, tz1], [tx1, tankTop, tz1], [tx1, tankTop, tz0]], "#838d95", "#334155");
+          // Conical rusted roof cap
+          pushQuad([[tx0 - 0.3, tankTop, tz0 - 0.3], [tx1 + 0.3, tankTop, tz0 - 0.3], [o.x, roofTop, o.z]], "#7c5842", "#3b281c");
+          pushQuad([[tx0 - 0.3, tankTop, tz1 + 0.3], [tx1 + 0.3, tankTop, tz1 + 0.3], [o.x, roofTop, o.z]], "#8f664d", "#3b281c");
+          pushQuad([[tx0 - 0.3, tankTop, tz0 - 0.3], [tx0 - 0.3, tankTop, tz1 + 0.3], [o.x, roofTop, o.z]], "#694a37", "#3b281c");
+          pushQuad([[tx1 + 0.3, tankTop, tz0 - 0.3], [tx1 + 0.3, tankTop, tz1 + 0.3], [o.x, roofTop, o.z]], "#73513d", "#3b281c");
+          continue;
+        }
+
+        // ---- RUSTED VILLAGE PICKUP / FLATBED TRUCKS ----
+        if (o.type === "truck") {
+          const bedH = 1.35, cabH = o.h;
+          // Lower chassis + truck bed
+          if (cam.z < z0) pushQuad([[x0, 0.35, z0], [x1, 0.35, z0], [x1, bedH, z0], [x0, bedH, z0]], shadeHex(o.color, 0.92));
+          if (cam.z > z1) pushQuad([[x0, 0.35, z1], [x1, 0.35, z1], [x1, bedH, z1], [x0, bedH, z1]], shadeHex(o.color, 1.0));
+          if (cam.x < x0) pushQuad([[x0, 0.35, z0], [x0, 0.35, z1], [x0, bedH, z1], [x0, bedH, z0]], shadeHex(o.color, 0.80));
+          if (cam.x > x1) pushQuad([[x1, 0.35, z0], [x1, 0.35, z1], [x1, bedH, z1], [x1, bedH, z0]], shadeHex(o.color, 0.86));
+          pushQuad([[x0, bedH, z0], [x1, bedH, z0], [x1, bedH, z1], [x0, bedH, z1]], "#5c4632");
+
+          // Truck Cab (front 42% of length)
+          const alongX = o.w >= o.d;
+          const cx0 = alongX ? x0 + o.w * 0.56 : x0 + 0.15, cx1 = alongX ? x1 - 0.25 : x1 - 0.15;
+          const cz0 = alongX ? z0 + 0.15 : z0 + o.d * 0.56, cz1 = alongX ? z1 - 0.15 : z1 - 0.25;
+          pushQuad([[cx0, bedH, cz0], [cx1, bedH, cz0], [cx1, cabH, cz0], [cx0, cabH, cz0]], shadeHex(o.color, 0.95));
+          pushQuad([[cx0, bedH, cz1], [cx1, bedH, cz1], [cx1, cabH, cz1], [cx0, cabH, cz1]], shadeHex(o.color, 1.04));
+          pushQuad([[cx0, bedH, cz0], [cx0, bedH, cz1], [cx0, cabH, cz1], [cx0, cabH, cz0]], "#334155"); // windshield glass
+          pushQuad([[cx1, bedH, cz0], [cx1, bedH, cz1], [cx1, cabH, cz1], [cx1, cabH, cz0]], "#475569");
+          pushQuad([[cx0, cabH, cz0], [cx1, cabH, cz0], [cx1, cabH, cz1], [cx0, cabH, cz1]], o.roofColor);
+          continue;
+        }
+
+        // ---- ACACIA TREES & TROPICAL PALMS ----
         if (o.type === "tree" || o.type === "palm") {
-          pushQuad([[x0, y0, o.z], [x1, y0, o.z], [x1 * 0.96 + o.x * 0.04, y1 * (o.type === "palm" ? 0.86 : 0.65), o.z], [x0 * 0.96 + o.x * 0.04, y1 * (o.type === "palm" ? 0.86 : 0.65), o.z]], o.color, "#3b2313");
-          pushQuad([[o.x, y0, z0], [o.x, y0, z1], [o.x, y1 * (o.type === "palm" ? 0.86 : 0.65), z1], [o.x, y1 * (o.type === "palm" ? 0.86 : 0.65), z0]], "#472a16", "#2e1a0d");
+          pushQuad([[x0, y0, o.z], [x1, y0, o.z], [x1 * 0.96 + o.x * 0.04, y1 * (o.type === "palm" ? 0.86 : 0.65), o.z], [x0 * 0.96 + o.x * 0.04, y1 * (o.type === "palm" ? 0.86 : 0.65), o.z]], o.color, "#3b2819");
+          pushQuad([[o.x, y0, z0], [o.x, y0, z1], [o.x, y1 * (o.type === "palm" ? 0.86 : 0.65), z1], [o.x, y1 * (o.type === "palm" ? 0.86 : 0.65), z0]], "#543b26", "#2e1f14");
           const crownCam = worldToCam(cam, o.x, y1 * (o.type === "palm" ? 0.9 : 0.78), o.z);
           if (crownCam.z > 0.5) {
             drawList.push({
@@ -2617,22 +2827,29 @@
               draw: () => {
                 const sx = W * 0.5 + (crownCam.x / crownCam.z) * focal, sy = H * 0.5 - (crownCam.y / crownCam.z) * focal;
                 if (o.type === "palm") {
-                  // Tropical Palm Tree Fronds + Coconuts!
-                  const fr = (3.4 / crownCam.z) * focal;
+                  const fr = (3.6 / crownCam.z) * focal;
                   for (let k = 0; k < 6; k++) {
                     const ang = (k / 6) * Math.PI * 2 + 0.3;
-                    ctx.fillStyle = k % 2 === 0 ? "#16a34a" : "#15803d";
+                    ctx.fillStyle = k % 2 === 0 ? "#4d6b35" : "#3f592b";
                     ctx.beginPath();
-                    ctx.ellipse(sx + Math.cos(ang) * fr * 0.58, sy + Math.sin(ang) * fr * 0.25 + fr * 0.14, fr * 0.62, fr * 0.19, ang * 0.45, 0, Math.PI * 2);
+                    ctx.ellipse(sx + Math.cos(ang) * fr * 0.58, sy + Math.sin(ang) * fr * 0.25 + fr * 0.14, fr * 0.65, fr * 0.19, ang * 0.45, 0, Math.PI * 2);
                     ctx.fill();
                   }
-                  ctx.fillStyle = "#78350f";
+                  ctx.fillStyle = "#6b4423";
                   ctx.beginPath(); ctx.arc(sx - fr * 0.1, sy + fr * 0.14, fr * 0.12, 0, Math.PI * 2); ctx.arc(sx + fr * 0.12, sy + fr * 0.16, fr * 0.12, 0, Math.PI * 2); ctx.fill();
                 } else {
-                  const rad = (2.8 / crownCam.z) * focal;
-                  ctx.fillStyle = "#14532d"; ctx.beginPath(); ctx.arc(sx - rad * 0.45, sy + rad * 0.18, rad * 0.72, 0, Math.PI * 2); ctx.arc(sx + rad * 0.48, sy + rad * 0.2, rad * 0.68, 0, Math.PI * 2); ctx.fill();
-                  ctx.fillStyle = o.roofColor; ctx.beginPath(); ctx.arc(sx, sy, rad * 0.92, 0, Math.PI * 2); ctx.arc(sx - rad * 0.35, sy - rad * 0.28, rad * 0.62, 0, Math.PI * 2); ctx.arc(sx + rad * 0.35, sy - rad * 0.22, rad * 0.58, 0, Math.PI * 2); ctx.fill();
-                  ctx.fillStyle = "rgba(132, 204, 22, 0.42)"; ctx.beginPath(); ctx.arc(sx - rad * 0.2, sy - rad * 0.42, rad * 0.48, 0, Math.PI * 2); ctx.fill();
+                  // Wide flat-topped sunlit Acacia / Village Canopy (like mapa_2 & mapa_5!)
+                  const rad = (3.4 / crownCam.z) * focal;
+                  ctx.fillStyle = "#364722";
+                  ctx.beginPath(); ctx.ellipse(sx, sy + rad * 0.18, rad * 1.15, rad * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+                  ctx.fillStyle = o.roofColor;
+                  ctx.beginPath();
+                  ctx.ellipse(sx - rad * 0.45, sy, rad * 0.78, rad * 0.42, 0, 0, Math.PI * 2);
+                  ctx.ellipse(sx + rad * 0.45, sy + rad * 0.04, rad * 0.74, rad * 0.38, 0, 0, Math.PI * 2);
+                  ctx.ellipse(sx, sy - rad * 0.22, rad * 0.86, rad * 0.44, 0, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.fillStyle = "rgba(182, 198, 108, 0.32)";
+                  ctx.beginPath(); ctx.ellipse(sx - rad * 0.15, sy - rad * 0.32, rad * 0.6, rad * 0.24, 0, 0, Math.PI * 2); ctx.fill();
                 }
               }
             });
@@ -2640,49 +2857,82 @@
           continue;
         }
 
+        // ---- OIL BARRELS ----
+        if (o.type === "barrel") {
+          const cp = worldToCam(cam, o.x, o.h * 0.5, o.z);
+          if (cp.z > 0.5) {
+            drawList.push({
+              depth: cp.z,
+              draw: () => {
+                const sx = W * 0.5 + (cp.x / cp.z) * focal, sy = H * 0.5 - (cp.y / cp.z) * focal;
+                const bw = (o.w / cp.z) * focal, bh = (o.h / cp.z) * focal;
+                ctx.fillStyle = o.color; ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 1.2;
+                roundRect(ctx, sx - bw * 0.5, sy - bh * 0.5, bw, bh, bw * 0.18); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = "rgba(0,0,0,0.22)";
+                ctx.fillRect(sx - bw * 0.5, sy - bh * 0.16, bw, bh * 0.08);
+                ctx.fillRect(sx - bw * 0.5, sy + bh * 0.16, bw, bh * 0.08);
+              }
+            });
+          }
+          continue;
+        }
+
+        // ---- BOX-BASED STRUCTURES (Houses, Sheds, Containers, Crates, Sandbags, Walls, Rocks) ----
         if (cam.z < z0) {
           pushQuad([[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], shadeHex(o.color, 0.92));
           if (o.type === "house") pushHouseWallDetails(o, "z0", -0.05);
-          if (o.type === "crate") pushCrateDetails(o, "z0", -0.05);
+          else pushPropFaceDetails(o, "z0", -0.05);
         }
         if (cam.z > z1) {
           pushQuad([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], shadeHex(o.color, 1.0));
           if (o.type === "house") pushHouseWallDetails(o, "z1", -0.05);
-          if (o.type === "crate") pushCrateDetails(o, "z1", -0.05);
+          else pushPropFaceDetails(o, "z1", -0.05);
         }
         if (cam.x < x0) {
           pushQuad([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], shadeHex(o.color, 0.78));
           if (o.type === "house") pushHouseWallDetails(o, "x0", -0.05);
-          if (o.type === "crate") pushCrateDetails(o, "x0", -0.05);
+          else pushPropFaceDetails(o, "x0", -0.05);
         }
         if (cam.x > x1) {
           pushQuad([[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]], shadeHex(o.color, 0.85));
           if (o.type === "house") pushHouseWallDetails(o, "x1", -0.05);
-          if (o.type === "crate") pushCrateDetails(o, "x1", -0.05);
+          else pushPropFaceDetails(o, "x1", -0.05);
         }
         if (cam.y > y1) pushQuad([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], o.roofColor);
 
         if (o.type === "house") {
-          const ry = y1 + 2.5;
-          pushQuad([[x0 - 0.6, y1, z0 - 0.6], [x1 + 0.6, y1, z0 - 0.6], [o.x, ry, o.z]], shadeHex(o.roofColor, 0.92));
-          pushQuad([[x0 - 0.6, y1, z1 + 0.6], [x1 + 0.6, y1, z1 + 0.6], [o.x, ry, o.z]], shadeHex(o.roofColor, 1.08));
-          pushQuad([[x0 - 0.6, y1, z0 - 0.6], [x0 - 0.6, y1, z1 + 0.6], [o.x, ry, o.z]], shadeHex(o.roofColor, 0.80));
-          pushQuad([[x1 + 0.6, y1, z0 - 0.6], [x1 + 0.6, y1, z1 + 0.6], [o.x, ry, o.z]], shadeHex(o.roofColor, 0.88));
+          if (o.flatRoof) {
+            // Flat concrete parapet roof (like mapa_3 & mapa_5!)
+            const py = y1 + 0.65;
+            pushQuad([[x0, y1, z0], [x1, y1, z0], [x1, py, z0], [x0, py, z0]], shadeHex(o.color, 0.86));
+            pushQuad([[x0, y1, z1], [x1, y1, z1], [x1, py, z1], [x0, py, z1]], shadeHex(o.color, 0.94));
+            pushQuad([[x0, y1, z0], [x0, y1, z1], [x0, py, z1], [x0, py, z0]], shadeHex(o.color, 0.74));
+            pushQuad([[x1, y1, z0], [x1, y1, z1], [x1, py, z1], [x1, py, z0]], shadeHex(o.color, 0.80));
+          } else {
+            // Pitched corrugated tin / terracotta roof with eaves
+            const ry = y1 + 2.3;
+            pushQuad([[x0 - 0.7, y1, z0 - 0.7], [x1 + 0.7, y1, z0 - 0.7], [o.x, ry, o.z]], shadeHex(o.roofColor, 0.92));
+            pushQuad([[x0 - 0.7, y1, z1 + 0.7], [x1 + 0.7, y1, z1 + 0.7], [o.x, ry, o.z]], shadeHex(o.roofColor, 1.08));
+            pushQuad([[x0 - 0.7, y1, z0 - 0.7], [x0 - 0.7, y1, z1 + 0.7], [o.x, ry, o.z]], shadeHex(o.roofColor, 0.80));
+            pushQuad([[x1 + 0.7, y1, z0 - 0.7], [x1 + 0.7, y1, z1 + 0.7], [o.x, ry, o.z]], shadeHex(o.roofColor, 0.88));
+          }
         } else if (o.type === "rock") {
-          const ry = y1 + 0.95;
-          pushQuad([[x0 + 0.5, y1, z0 + 0.5], [x1 - 0.5, y1, z0 + 0.5], [o.x, ry, o.z]], "#a8a29e", "rgba(0,0,0,0.2)");
-          pushQuad([[x0 + 0.5, y1, z1 - 0.5], [x1 - 0.5, y1, z1 - 0.5], [o.x, ry, o.z]], "#d6d3d1", "rgba(0,0,0,0.2)");
+          const ry = y1 + 1.4;
+          pushQuad([[x0 + 0.6, y1, z0 + 0.6], [x1 - 0.6, y1, z0 + 0.6], [o.x, ry, o.z]], "#a89478", "rgba(0,0,0,0.2)");
+          pushQuad([[x0 + 0.6, y1, z1 - 0.6], [x1 - 0.6, y1, z1 - 0.6], [o.x, ry, o.z]], "#b8a488", "rgba(0,0,0,0.2)");
         }
       }
 
+      // Storm Zone Translucent Cylinder
       const stormSegs = 28;
       for (let i = 0; i < stormSegs; i++) {
         const a0 = (i / stormSegs) * Math.PI * 2, a1 = ((i + 1) / stormSegs) * Math.PI * 2;
         const x0 = storm.cx + Math.cos(a0) * storm.radius, z0 = storm.cz + Math.sin(a0) * storm.radius;
         const x1 = storm.cx + Math.cos(a1) * storm.radius, z1 = storm.cz + Math.sin(a1) * storm.radius;
-        pushQuad([[x0, 0, z0], [x1, 0, z1], [x1, 32, z1], [x0, 32, z0]], "rgba(56, 189, 248, 0.14)", "rgba(56, 189, 248, 0.25)");
+        pushQuad([[x0, 0, z0], [x1, 0, z1], [x1, 32, z1], [x0, 32, z0]], "rgba(56, 189, 248, 0.12)", "rgba(56, 189, 248, 0.24)");
       }
 
+      // Loot Pickups
       for (let i = 0; i < lootItems.length; i++) {
         const item = lootItems[i], bobY = 0.55 + Math.sin(item.bobPhase) * 0.16;
         const cp = worldToCam(cam, item.x, bobY, item.z);
@@ -2733,6 +2983,7 @@
         });
       }
 
+      // Bots (Vinyl Die-Cut Stickers!)
       for (let i = 0; i < bots.length; i++) {
         const b = bots[i]; if (!b.alive) continue;
         const cp = worldToCam(cam, b.x, b.y, b.z);
@@ -2749,6 +3000,7 @@
         });
       }
 
+      // Player (Vinyl Die-Cut Sticker!)
       if (!(player.aiming && getCurrentWeapon().sniper) && player.alive) {
         const cp = worldToCam(cam, player.x, player.y, player.z);
         if (cp.z > 0.35) {
@@ -2764,6 +3016,7 @@
         }
       }
 
+      // Particles
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i], cp = worldToCam(cam, p.x, p.y, p.z);
         if (cp.z < 0.4) continue;
@@ -2813,17 +3066,40 @@
       return `rgb(${Math.min(255, Math.round(((num >> 16) & 255) * factor))},${Math.min(255, Math.round(((num >> 8) & 255) * factor))},${Math.min(255, Math.round((num & 255) * factor))})`;
     }
 
+    // Tactical Minimap styled after El Pueblo Blueprint (mapa_1.jpeg)
     function renderMinimap() {
       const S = minimapCanvas.width, toMap = (v) => (v + MAP_HALF) / (MAP_HALF * 2) * S;
-      mCtx.fillStyle = "#365314"; mCtx.fillRect(0, 0, S, S);
-      mCtx.fillStyle = "#475569"; mCtx.fillRect(S * 0.475, 6, S * 0.05, S - 12); mCtx.fillRect(6, S * 0.475, S - 12, S * 0.05);
+      mCtx.fillStyle = "#8a855e"; mCtx.fillRect(0, 0, S, S);
+
+      // Village dirt road network
+      mCtx.strokeStyle = "#cbb28c"; mCtx.lineCap = "round";
+      for (let i = 0; i < villageRoads.length; i++) {
+        const rd = villageRoads[i];
+        mCtx.lineWidth = Math.max(3, (rd.halfW * 2 / (MAP_HALF * 2)) * S);
+        mCtx.beginPath(); mCtx.moveTo(toMap(rd.x1), toMap(-rd.z1)); mCtx.lineTo(toMap(rd.x2), toMap(-rd.z2)); mCtx.stroke();
+      }
+
       for (let i = 0; i < obstacles.length; i++) {
         const o = obstacles[i];
-        if (o.type === "tree" || o.type === "palm") { mCtx.fillStyle = "#15803d"; mCtx.beginPath(); mCtx.arc(toMap(o.x), toMap(-o.z), 2.2, 0, Math.PI * 2); mCtx.fill(); }
-        else { mCtx.fillStyle = o.type === "house" ? "#e2e8f0" : "#94a3b8"; const mw = Math.max(3, (o.w / (MAP_HALF * 2)) * S), md = Math.max(3, (o.d / (MAP_HALF * 2)) * S); mCtx.fillRect(toMap(o.x) - mw / 2, toMap(-o.z) - md / 2, mw, md); }
+        const mx = toMap(o.x), mz = toMap(-o.z);
+        if (o.type === "tree" || o.type === "palm") {
+          mCtx.fillStyle = "#4d6632"; mCtx.beginPath(); mCtx.arc(mx, mz, 2.6, 0, Math.PI * 2); mCtx.fill();
+        } else if (o.type === "watertower") {
+          mCtx.fillStyle = "#7dd3fc"; mCtx.strokeStyle = "#1e293b"; mCtx.lineWidth = 1.2;
+          mCtx.beginPath(); mCtx.arc(mx, mz, 4.2, 0, Math.PI * 2); mCtx.fill(); mCtx.stroke();
+        } else {
+          mCtx.fillStyle = o.type === "house" ? (o.flatRoof ? "#d6cfc2" : "#b85d3b") :
+                           o.type === "container" ? o.color :
+                           o.type === "truck" ? "#78350f" :
+                           o.type === "rock" ? "#786c5a" : "#a8926d";
+          const mw = Math.max(2.5, (o.w / (MAP_HALF * 2)) * S), md = Math.max(2.5, (o.d / (MAP_HALF * 2)) * S);
+          mCtx.fillRect(mx - mw / 2, mz - md / 2, mw, md);
+        }
       }
+
       mCtx.strokeStyle = "#38bdf8"; mCtx.lineWidth = 2; mCtx.beginPath(); mCtx.arc(toMap(storm.cx), toMap(-storm.cz), (storm.radius / (MAP_HALF * 2)) * S, 0, Math.PI * 2); mCtx.stroke();
-      mCtx.strokeStyle = "rgba(255,255,255,0.65)"; mCtx.lineWidth = 1; mCtx.beginPath(); mCtx.arc(toMap(storm.cx), toMap(-storm.cz), (storm.targetRadius / (MAP_HALF * 2)) * S, 0, Math.PI * 2); mCtx.stroke();
+      mCtx.strokeStyle = "rgba(255,255,255,0.7)"; mCtx.lineWidth = 1; mCtx.beginPath(); mCtx.arc(toMap(storm.cx), toMap(-storm.cz), (storm.targetRadius / (MAP_HALF * 2)) * S, 0, Math.PI * 2); mCtx.stroke();
+
       for (let i = 0; i < bots.length; i++) {
         const b = bots[i]; if (!b.alive) continue;
         if (b.fireBlip > 0 || Math.hypot(b.x - player.x, b.z - player.z) < 28) { mCtx.fillStyle = "#ef4444"; mCtx.beginPath(); mCtx.arc(toMap(b.x), toMap(-b.z), 3, 0, Math.PI * 2); mCtx.fill(); }
