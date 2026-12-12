@@ -261,19 +261,20 @@
       background: rgba(251, 191, 36, 0.72); border: 2px solid rgba(255, 255, 255, 0.82);
     }
 
-    #btnFire {
-      position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(76px, calc(env(safe-area-inset-bottom) + 68px));
-      width: 82px; height: 82px; border-radius: 50%; pointer-events: auto; touch-action: none;
-      background: radial-gradient(circle, rgba(239, 68, 68, 0.78), rgba(185, 28, 28, 0.62));
-      border: 2.5px solid rgba(255, 255, 255, 0.72); color: #fff; font-size: 11px; font-weight: 900;
-      letter-spacing: 0.4px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35); backdrop-filter: blur(2px);
+    #fireJoystickZone {
+      right: max(16px, env(safe-area-inset-right)); bottom: max(76px, calc(env(safe-area-inset-bottom) + 68px));
+      width: 104px; height: 104px; background: rgba(239, 68, 68, 0.16); border: 2px solid rgba(239, 68, 68, 0.52);
     }
-    #btnFire:active, #btnFire.pressed { transform: scale(0.92); background: rgba(239, 68, 68, 0.92); border-color: #fff; }
+    #fireJoystickZone.pressed { background: rgba(239, 68, 68, 0.30); border-color: rgba(255, 255, 255, 0.88); }
+    #fireJoystickKnob {
+      width: 50px; height: 50px; margin-left: -25px; margin-top: -25px; font-size: 16px;
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.88), rgba(185, 28, 28, 0.76));
+      border: 2px solid rgba(255, 255, 255, 0.88); box-shadow: 0 4px 14px rgba(220, 38, 38, 0.42);
+    }
 
     .action-row {
       position: absolute; right: max(16px, env(safe-area-inset-right));
-      bottom: max(170px, calc(env(safe-area-inset-bottom) + 162px));
+      bottom: max(192px, calc(env(safe-area-inset-bottom) + 184px));
       display: flex; gap: 8px; pointer-events: none;
     }
     .act-btn {
@@ -373,7 +374,7 @@
       </div>
 
       <div class="selector-panel">
-        <div class="section-label">Elige tu personaje sticker (12 disponibles)</div>
+        <div class="section-label">Elige tu personaje sticker (13 disponibles)</div>
         <div id="charGrid" class="char-grid"></div>
         <div class="loot-legend">
           <span class="legend-chip" style="border-color:rgba(251,191,36,0.5);">🔫 Dorado = Arma / Balas</span>
@@ -385,7 +386,7 @@
 
     <div class="lobby-footer">
       <div class="controls-hint">
-        <strong>Celular:</strong> Joystick izq. mover • Arrastra la pantalla para apuntar • Botón rojo disparar.<br />
+        <strong>Celular:</strong> Joystick izq. mover • Arrastra pantalla para apuntar • Joystick rojo dispara y mueve la mira al mismo tiempo.<br />
         <strong>PC:</strong> WASD mover • Arrastra mouse apuntar • Clic izq. / Espacio dispara • Clic der. / Shift mira • R recarga • 1-2 armas • H curar.
       </div>
       <button id="btnPlay" class="play-btn" type="button">¡Caer en El Pueblo!</button>
@@ -433,14 +434,17 @@
       <span class="joy-lbl">MOVER</span>
     </div>
 
-    <!-- Right Actions + Single Fire Button -->
+    <!-- Right Actions + Single Fire-Aim Joystick -->
     <div class="action-row">
       <button id="btnJump" class="act-btn" type="button">SALTO</button>
       <button id="btnCrouch" class="act-btn" type="button">AGAC.</button>
       <button id="btnReload" class="act-btn" type="button">REC.</button>
       <button id="btnAim" class="act-btn" type="button">MIRA</button>
     </div>
-    <button id="btnFire" type="button">DISPARAR</button>
+    <div id="fireJoystickZone" class="joy-base">
+      <div id="fireJoystickKnob" class="joy-knob">🔥</div>
+      <span class="joy-lbl">DISPARAR</span>
+    </div>
 
     <div class="weapon-bar"><div id="weaponSlots" class="weapon-slots"></div></div>
   </div>
@@ -1216,16 +1220,16 @@
       (nx, ny) => { input.moveX = nx; input.moveY = -ny; }
     );
 
-    const btnFire = document.getElementById("btnFire"), btnAim = document.getElementById("btnAim"), btnMedkit = document.getElementById("btnMedkit");
-    function bindHoldBtn(el, onDown, onUp) {
-      el.addEventListener("touchstart", (e) => { e.preventDefault(); e.stopPropagation(); sound.init(); el.classList.add("pressed"); onDown(); }, { passive: false });
-      el.addEventListener("touchend", (e) => { e.preventDefault(); el.classList.remove("pressed"); onUp(); }, { passive: false });
-      el.addEventListener("touchcancel", () => { el.classList.remove("pressed"); onUp(); });
-      el.addEventListener("mousedown", (e) => { e.stopPropagation(); sound.init(); el.classList.add("pressed"); onDown(); });
-      el.addEventListener("mouseup", () => { el.classList.remove("pressed"); onUp(); });
-      el.addEventListener("mouseleave", () => { el.classList.remove("pressed"); onUp(); });
-    }
-    bindHoldBtn(btnFire, () => { input.firing = true; }, () => { input.firing = false; });
+    // Right Single Fire-Aim Joystick (press to fire + drag to aim simultaneously)
+    bindJoystick(
+      document.getElementById("fireJoystickZone"),
+      document.getElementById("fireJoystickKnob"),
+      (nx, ny) => { input.fireAimX = nx; input.fireAimY = ny; },
+      () => { input.firing = true; },
+      () => { input.firing = false; input.fireAimX = 0; input.fireAimY = 0; }
+    );
+
+    const btnAim = document.getElementById("btnAim"), btnMedkit = document.getElementById("btnMedkit");
     btnAim.addEventListener("click", (e) => { e.stopPropagation(); toggleAim(!player.aiming); });
     document.getElementById("btnJump").addEventListener("click", (e) => { e.stopPropagation(); tryJump(); });
     document.getElementById("btnCrouch").addEventListener("click", (e) => { e.stopPropagation(); if (player) player.crouching = !player.crouching; });

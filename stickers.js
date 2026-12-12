@@ -1,6 +1,7 @@
 export const CHARACTERS = [
   { id: "bodoque", name: "J.C. Bodoque", emoji: "🐰", role: "31 Minutos", tag: "Conejo periodista de Nota Verde", perk: "🌿 +5% Velocidad y +1 Botiquín", speedMult: 1.05, medkitBonus: 1, bodyColor: "#374151", headColor: "#dc2626", accentColor: "#ef4444", legsColor: "#1f2937" },
-  { id: "guaripolo", name: "Guaripolo", emoji: "🧡", role: "31 Minutos", tag: "El personaje favorito de los niños", perk: "🔥 +12% Daño con todas las armas", speedMult: 1.01, dmgMult: 1.12, bodyColor: "#2563eb", headColor: "#fb923c", accentColor: "#ef4444", legsColor: "#1e3a8a" },
+  { id: "guaripolo", name: "Guaripolo", emoji: "🧡", role: "31 Minutos", tag: "El personaje favorito de los niños", perk: "🔥 +12% Daño con todas las armas", speedMult: 1.01, dmgMult: 1.12, bodyColor: "#ea580c", headColor: "#fb923c", accentColor: "#2563eb", legsColor: "#c2410c" },
+  { id: "antonia", name: "Antonia", emoji: "🧚", role: "Especial", tag: "Hada mágica con alas brillantes", perk: "✨ Salto mágico y +8% Velocidad", speedMult: 1.08, jumpMult: 1.30, bodyColor: "#65a30d", headColor: "#fde047", accentColor: "#a3e635", legsColor: "#4d7c0f" },
   { id: "huachimingo", name: "Huachimingo", emoji: "🐾", role: "31 Minutos", tag: "El último de su especie", perk: "🛡 Empieza con +30 de Escudo", speedMult: 1.02, armorBonus: 30, bodyColor: "#78716c", headColor: "#a8a29e", accentColor: "#44403c", legsColor: "#57534e" },
   { id: "cerdoclima", name: "Cerdo Clima", emoji: "⛅", role: "31 Minutos", tag: "Meteorólogo del informe del tiempo", perk: "⛅ 50% menos daño en la Tormenta", speedMult: 1.0, stormResist: 0.5, bodyColor: "#1d4ed8", headColor: "#f9a8d4", accentColor: "#facc15", legsColor: "#1e293b" },
   { id: "angelina", name: "Angelina", emoji: "🩰", role: "Animado", tag: "Ratoncita bailarina con tutú", perk: "🩰 Salto alto y +7% Velocidad", speedMult: 1.07, jumpMult: 1.25, bodyColor: "#f472b6", headColor: "#f8fafc", accentColor: "#fbcfe8", legsColor: "#ec4899" },
@@ -37,56 +38,77 @@ function shadeHex(hex, factor) {
   return `rgb(${Math.min(255, Math.round(((num >> 16) & 255) * factor))},${Math.min(255, Math.round(((num >> 8) & 255) * factor))},${Math.min(255, Math.round((num & 255) * factor))})`;
 }
 
-// Custom Rigged Juan Carlos Bodoque (Body + Animated Legs from user PNG)
-export const BODOQUE_RIG = {
-  ready: false,
-  w: 123,
-  h: 320,
-  hipL: { x: 0.349, y: 0.670 },
-  hipR: { x: 0.557, y: 0.660 },
-  body: null, legL: null, legR: null,
-  bodyW: null, legLW: null, legRW: null
-};
+function makeWhiteOutline(img) {
+  const pad = 8;
+  const c = document.createElement("canvas");
+  c.width = img.width + pad * 2;
+  c.height = img.height + pad * 2;
+  const g = c.getContext("2d");
+  const sil = document.createElement("canvas");
+  sil.width = img.width; sil.height = img.height;
+  const sg = sil.getContext("2d");
+  sg.drawImage(img, 0, 0);
+  sg.globalCompositeOperation = "source-in";
+  sg.fillStyle = "#ffffff";
+  sg.fillRect(0, 0, img.width, img.height);
+  const r = 4.5;
+  for (let a = 0; a < 16; a++) {
+    const ang = (a / 16) * Math.PI * 2;
+    g.drawImage(sil, pad + Math.cos(ang) * r, pad + Math.sin(ang) * r);
+  }
+  g.drawImage(sil, pad, pad);
+  return { canvas: c, pad };
+}
 
-(function initBodoqueRig() {
-  const srcs = {
-    body: "./assets/bodoque_body.png",
-    legL: "./assets/bodoque_leg_l.png",
-    legR: "./assets/bodoque_leg_r.png"
-  };
+function loadRigAssets(rig, srcs) {
+  const keys = Object.keys(srcs);
   let loaded = 0;
-  const makeWhiteOutline = (img) => {
-    const pad = 8;
-    const c = document.createElement("canvas");
-    c.width = img.width + pad * 2;
-    c.height = img.height + pad * 2;
-    const g = c.getContext("2d");
-    const sil = document.createElement("canvas");
-    sil.width = img.width; sil.height = img.height;
-    const sg = sil.getContext("2d");
-    sg.drawImage(img, 0, 0);
-    sg.globalCompositeOperation = "source-in";
-    sg.fillStyle = "#ffffff";
-    sg.fillRect(0, 0, img.width, img.height);
-    const r = 4.5;
-    for (let a = 0; a < 16; a++) {
-      const ang = (a / 16) * Math.PI * 2;
-      g.drawImage(sil, pad + Math.cos(ang) * r, pad + Math.sin(ang) * r);
-    }
-    g.drawImage(sil, pad, pad);
-    return { canvas: c, pad };
-  };
-  Object.keys(srcs).forEach((k) => {
+  keys.forEach((k) => {
     const img = new Image();
     img.onload = () => {
-      BODOQUE_RIG[k] = img;
-      BODOQUE_RIG[k + "W"] = makeWhiteOutline(img);
+      rig[k] = img;
+      rig[k + "W"] = makeWhiteOutline(img);
       loaded++;
-      if (loaded === 3) BODOQUE_RIG.ready = true;
+      if (loaded === keys.length) rig.ready = true;
     };
     img.src = srcs[k];
   });
-})();
+}
+
+// Custom Rigged Juan Carlos Bodoque (Body + Animated Legs)
+export const BODOQUE_RIG = {
+  ready: false, w: 123, h: 320,
+  hipL: { x: 0.349, y: 0.670 }, hipR: { x: 0.557, y: 0.660 },
+  bodyPivot: { x: 0.46, y: 0.62 }, heightMult: 1.38, oxMult: 0.46, gunX: 0.06, gunY: 0.41,
+  body: null, legL: null, legR: null, bodyW: null, legLW: null, legRW: null
+};
+loadRigAssets(BODOQUE_RIG, {
+  body: "./assets/bodoque_body.png",
+  legL: "./assets/bodoque_leg_l.png",
+  legR: "./assets/bodoque_leg_r.png"
+});
+
+// Custom Rigged Guaripolo (Body + Animated Legs)
+export const GUARIPOLO_RIG = {
+  ready: false, w: 211, h: 320,
+  hipL: { x: 0.341, y: 0.663 }, hipR: { x: 0.545, y: 0.663 },
+  bodyPivot: { x: 0.45, y: 0.60 }, heightMult: 1.40, oxMult: 0.46, gunX: 0.04, gunY: 0.42,
+  body: null, legL: null, legR: null, bodyW: null, legLW: null, legRW: null
+};
+loadRigAssets(GUARIPOLO_RIG, {
+  body: "./assets/guaripolo_body.png",
+  legL: "./assets/guaripolo_leg_l.png",
+  legR: "./assets/guaripolo_leg_r.png"
+});
+
+// Custom Fairy Sprite: Antonia (Hovering Magical Fairy Sticker)
+export const ANTONIA_RIG = {
+  ready: false, w: 241, h: 320,
+  full: null, fullW: null
+};
+loadRigAssets(ANTONIA_RIG, {
+  full: "./assets/antonia.png"
+});
 
 export function drawRealisticWeapon(g, weapon, x, y, u, muzzleFlash = 0) {
   g.save();
@@ -157,16 +179,16 @@ export function drawRealisticWeapon(g, weapon, x, y, u, muzzleFlash = 0) {
   g.restore();
 }
 
-function drawBodoqueRigged(g, w, h, scale, animPhase, opts, outlineOnly) {
-  if (!BODOQUE_RIG.ready) return false;
-  const sprH = h * 1.38;
-  const sprW = sprH * (BODOQUE_RIG.w / BODOQUE_RIG.h);
+function drawLeggedRig(rig, g, w, h, scale, animPhase, opts, outlineOnly) {
+  if (!rig.ready) return false;
+  const sprH = h * (rig.heightMult || 1.38);
+  const sprW = sprH * (rig.w / rig.h);
   const bob = Math.abs(Math.cos(animPhase)) * (h * 0.04);
   const legAng = Math.sin(animPhase) * 0.48;
   const bodyTilt = Math.sin(animPhase * 2) * 0.025;
 
   const drawPart = (partKey, pivotNorm, angle, yOff) => {
-    const ox = -sprW * 0.46;
+    const ox = -sprW * (rig.oxMult || 0.46);
     const oy = -sprH + sprH * 0.03 - yOff;
     g.save();
     if (pivotNorm) {
@@ -177,12 +199,12 @@ function drawBodoqueRigged(g, w, h, scale, animPhase, opts, outlineOnly) {
       g.translate(-px, -py);
     }
     if (outlineOnly) {
-      const o = BODOQUE_RIG[partKey + "W"];
-      const pScaleX = sprW / BODOQUE_RIG.w;
-      const pScaleY = sprH / BODOQUE_RIG.h;
+      const o = rig[partKey + "W"];
+      const pScaleX = sprW / rig.w;
+      const pScaleY = sprH / rig.h;
       g.drawImage(o.canvas, ox - o.pad * pScaleX, oy - o.pad * pScaleY, o.canvas.width * pScaleX, o.canvas.height * pScaleY);
     } else {
-      g.drawImage(BODOQUE_RIG[partKey], ox, oy, sprW, sprH);
+      g.drawImage(rig[partKey], ox, oy, sprW, sprH);
     }
     g.restore();
   };
@@ -193,12 +215,53 @@ function drawBodoqueRigged(g, w, h, scale, animPhase, opts, outlineOnly) {
     g.fill(); g.stroke();
   }
 
-  drawPart("legL", BODOQUE_RIG.hipL, legAng, bob * 0.35);
-  drawPart("legR", BODOQUE_RIG.hipR, -legAng, bob * 0.35);
-  drawPart("body", { x: 0.46, y: 0.62 }, bodyTilt, bob);
+  drawPart("legL", rig.hipL, legAng, bob * 0.35);
+  drawPart("legR", rig.hipR, -legAng, bob * 0.35);
+  drawPart("body", rig.bodyPivot || { x: 0.46, y: 0.62 }, bodyTilt, bob);
 
   if (!outlineOnly && opts.weapon) {
-    drawRealisticWeapon(g, opts.weapon, sprW * 0.06, -sprH * 0.41 - bob, h / 11.2, opts.muzzleFlash || 0);
+    drawRealisticWeapon(g, opts.weapon, sprW * (rig.gunX ?? 0.06), -sprH * (rig.gunY ?? 0.41) - bob, h / 11.2, opts.muzzleFlash || 0);
+  }
+  return true;
+}
+
+function drawAntoniaFairy(g, w, h, scale, animPhase, opts, outlineOnly) {
+  if (!ANTONIA_RIG.ready) return false;
+  const sprH = h * 1.44;
+  const sprW = sprH * (ANTONIA_RIG.w / ANTONIA_RIG.h);
+  // Magical fairy hover bob + playful gentle tilt
+  const hover = Math.sin(animPhase * 0.85) * (h * 0.055) + h * 0.06;
+  const tilt = Math.sin(animPhase * 0.65) * 0.075;
+  const ox = -sprW * 0.48;
+  const oy = -sprH + sprH * 0.03 - hover;
+
+  g.save();
+  const px = ox + sprW * 0.48, py = oy + sprH * 0.52;
+  g.translate(px, py);
+  g.rotate(tilt);
+  g.translate(-px, -py);
+
+  if (outlineOnly) {
+    const o = ANTONIA_RIG.fullW;
+    const pScaleX = sprW / ANTONIA_RIG.w;
+    const pScaleY = sprH / ANTONIA_RIG.h;
+    g.drawImage(o.canvas, ox - o.pad * pScaleX, oy - o.pad * pScaleY, o.canvas.width * pScaleX, o.canvas.height * pScaleY);
+  } else {
+    g.drawImage(ANTONIA_RIG.full, ox, oy, sprW, sprH);
+    // Subtle golden fairy dust sparkles around her wings
+    g.fillStyle = "rgba(254, 240, 138, 0.85)";
+    for (let s = 0; s < 3; s++) {
+      const a = animPhase * 1.1 + s * 2.1;
+      const sx = ox + sprW * (0.62 + Math.cos(a) * 0.16);
+      const sy = oy + sprH * (0.30 + Math.sin(a * 1.3) * 0.14);
+      const sr = Math.max(1.2, h * 0.018 * (0.65 + 0.35 * Math.sin(a * 2)));
+      g.beginPath(); g.arc(sx, sy, sr, 0, Math.PI * 2); g.fill();
+    }
+  }
+  g.restore();
+
+  if (!outlineOnly && opts.weapon) {
+    drawRealisticWeapon(g, opts.weapon, sprW * 0.04, -sprH * 0.44 - hover, h / 11.2, opts.muzzleFlash || 0);
   }
   return true;
 }
@@ -223,7 +286,13 @@ function drawStickerBodyPass(g, charDef, w, h, scale, animPhase, opts, outlineOn
   };
 
   if (charDef.id === "bodoque" && BODOQUE_RIG.ready) {
-    if (drawBodoqueRigged(g, w, h, scale, animPhase, opts, outlineOnly)) return;
+    if (drawLeggedRig(BODOQUE_RIG, g, w, h, scale, animPhase, opts, outlineOnly)) return;
+  }
+  if (charDef.id === "guaripolo" && GUARIPOLO_RIG.ready) {
+    if (drawLeggedRig(GUARIPOLO_RIG, g, w, h, scale, animPhase, opts, outlineOnly)) return;
+  }
+  if (charDef.id === "antonia" && ANTONIA_RIG.ready) {
+    if (drawAntoniaFairy(g, w, h, scale, animPhase, opts, outlineOnly)) return;
   }
 
   if (charDef.id === "tungtung") {
