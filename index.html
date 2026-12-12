@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="description" content="TOON FIRE: Battle Royale 3D WebGL en El Pueblo con 12 personajes estilo sticker (31 Minutos, memes y animados) y armas clásicas." />
+  <meta name="description" content="ANTO FIRE: Battle Royale 3D WebGL en El Pueblo con 13 personajes estilo sticker (31 Minutos, Tinquerbel, memes y animados) y multijugador en línea." />
   <meta name="theme-color" content="#0f172a" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f172a'/><text x='32' y='44' font-size='36' text-anchor='middle'>🔥</text></svg>" />
-  <title>TOON FIRE — El Pueblo 3D</title>
+  <title>ANTO FIRE — El Pueblo 3D</title>
   <style>
     :root {
       --gold: #f59e0b;
@@ -162,7 +162,16 @@
       box-shadow: 0 5px 0 #92400e, 0 12px 24px rgba(245, 158, 11, 0.35); flex-shrink: 0;
     }
     .play-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #92400e; }
-    @media (max-width: 600px) { .play-btn { width: 100%; text-align: center; } }
+    .ready-btn {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); color: #fff; border: none; border-radius: 14px;
+      padding: 14px 26px; font-size: 16px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer;
+      box-shadow: 0 5px 0 #075985, 0 12px 24px rgba(2, 132, 199, 0.35); flex-shrink: 0; display: none;
+    }
+    .ready-btn.active { display: inline-block; }
+    .ready-btn.is-ready { background: linear-gradient(180deg, #22c55e 0%, #15803d 100%); box-shadow: 0 5px 0 #14532d, 0 12px 24px rgba(34, 197, 94, 0.42); }
+    .ready-btn:active { transform: translateY(3px); }
+    .lobby-cta-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    @media (max-width: 600px) { .play-btn, .ready-btn, .lobby-cta-group { width: 100%; text-align: center; justify-content: center; } }
 
     /* ================= HUD ================= */
     #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: none; }
@@ -203,8 +212,8 @@
     #sniperScope::before { left: 0; right: 0; top: 50%; height: 1.5px; }
     #sniperScope::after { top: 0; bottom: 0; left: 50%; width: 1.5px; }
 
-    #damageFlash { position: fixed; inset: 0; pointer-events: none; z-index: 8; box-shadow: inset 0 0 90px rgba(239, 68, 68, 0); transition: box-shadow 0.12s ease; }
-    #damageFlash.hit { box-shadow: inset 0 0 95px rgba(239, 68, 68, 0.72); }
+    #damageFlash { position: fixed; inset: 0; pointer-events: none; z-index: 8; background: rgba(220, 38, 38, 0); box-shadow: inset 0 0 95px rgba(220, 38, 38, 0); transition: background 0.16s ease, box-shadow 0.18s ease; }
+    #damageFlash.hit { background: rgba(220, 38, 38, 0.18); box-shadow: inset 0 0 120px rgba(220, 38, 38, 0.78); }
 
     .hud-bottom-center {
       position: absolute; bottom: max(8px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
@@ -236,7 +245,7 @@
     .w-role { font-size: 9.5px; color: var(--gold-bright); font-weight: 800; }
     .w-ammo { font-size: 10px; color: #cbd5e1; font-weight: 700; margin-top: 1px; }
 
-    /* Translucent Multi-Joystick Controls (Move + Aim + Fire) */
+    /* Translucent Joystick Controls */
     .joy-base {
       position: absolute; border-radius: 50%; pointer-events: auto; touch-action: none;
       display: flex; align-items: center; justify-content: center; backdrop-filter: blur(2px);
@@ -261,29 +270,34 @@
       background: rgba(251, 191, 36, 0.72); border: 2px solid rgba(255, 255, 255, 0.82);
     }
 
+    /* Right-side radial cluster: Fire-Aim joystick + 4 action buttons in an arc around it */
+    .right-controls-cluster {
+      position: absolute; right: max(12px, env(safe-area-inset-right));
+      bottom: max(72px, calc(env(safe-area-inset-bottom) + 64px));
+      width: 185px; height: 185px; pointer-events: none;
+    }
     #fireJoystickZone {
-      right: max(16px, env(safe-area-inset-right)); bottom: max(76px, calc(env(safe-area-inset-bottom) + 68px));
-      width: 104px; height: 104px; background: rgba(239, 68, 68, 0.16); border: 2px solid rgba(239, 68, 68, 0.52);
+      right: 4px; bottom: 4px;
+      width: 100px; height: 100px; background: rgba(239, 68, 68, 0.16); border: 2px solid rgba(239, 68, 68, 0.52);
     }
     #fireJoystickZone.pressed { background: rgba(239, 68, 68, 0.30); border-color: rgba(255, 255, 255, 0.88); }
     #fireJoystickKnob {
-      width: 50px; height: 50px; margin-left: -25px; margin-top: -25px; font-size: 16px;
+      width: 48px; height: 48px; margin-left: -24px; margin-top: -24px; font-size: 16px;
       background: radial-gradient(circle, rgba(239, 68, 68, 0.88), rgba(185, 28, 28, 0.76));
       border: 2px solid rgba(255, 255, 255, 0.88); box-shadow: 0 4px 14px rgba(220, 38, 38, 0.42);
     }
 
-    .action-row {
-      position: absolute; right: max(16px, env(safe-area-inset-right));
-      bottom: max(192px, calc(env(safe-area-inset-bottom) + 184px));
-      display: flex; gap: 8px; pointer-events: none;
-    }
     .act-btn {
-      pointer-events: auto; width: 44px; height: 44px; border-radius: 50%;
-      border: 1.5px solid rgba(255, 255, 255, 0.34); background: rgba(15, 23, 42, 0.48);
-      color: #fff; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+      position: absolute; pointer-events: auto; width: 44px; height: 44px; border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.36); background: rgba(15, 23, 42, 0.48);
+      color: #fff; font-size: 9.5px; font-weight: 900; display: flex; align-items: center; justify-content: center;
       cursor: pointer; touch-action: none; backdrop-filter: blur(2px);
     }
     .act-btn:active, .act-btn.pressed { transform: scale(0.92); background: rgba(245, 158, 11, 0.72); }
+    #btnAim    { right: 18px;  bottom: 122px; }
+    #btnJump   { right: 74px;  bottom: 110px; }
+    #btnCrouch { right: 114px; bottom: 70px;  }
+    #btnReload { right: 122px; bottom: 16px;  }
 
     #endModal { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; background: rgba(10, 15, 26, 0.84); backdrop-filter: blur(6px); padding: 18px; }
     #endModal.active { display: flex; }
@@ -309,7 +323,7 @@
   <div id="startScreen">
     <div class="start-card">
       <div class="start-brand">
-        <h1>TOON <span>FIRE</span></h1>
+        <h1>ANTO <span>FIRE</span></h1>
         <p>El Pueblo 3D • Battle Royale</p>
       </div>
 
@@ -346,8 +360,8 @@
   <div id="lobby" class="hidden">
     <div class="lobby-header">
       <div class="brand">
-        <h1>TOON <span>FIRE</span></h1>
-        <div class="brand-sub">El Pueblo 3D WebGL • 31 Minutos, Memes &amp; Animados</div>
+        <h1>ANTO <span>FIRE</span></h1>
+        <div class="brand-sub">El Pueblo 3D WebGL • 31 Minutos, Tinquerbel &amp; Memes</div>
       </div>
       <div class="lobby-meta-row">
         <div id="lobbyModeBadge" class="mode-pill">👤 Jugador • 🤖 Bots</div>
@@ -386,10 +400,13 @@
 
     <div class="lobby-footer">
       <div class="controls-hint">
-        <strong>Celular:</strong> Joystick izq. mover • Arrastra pantalla para apuntar • Joystick rojo dispara y mueve la mira al mismo tiempo.<br />
-        <strong>PC:</strong> WASD mover • Arrastra mouse apuntar • Clic izq. / Espacio dispara • Clic der. / Shift mira • R recarga • 1-2 armas • H curar.
+        <strong>Celular:</strong> Joystick izq. mover • Arrastra pantalla para apuntar • Joystick rojo dispara y mueve la mira • Botones en arco para saltar mientras corres.<br />
+        <strong>PC:</strong> WASD mover • Arrastra mouse apuntar • Clic izq. / Espacio dispara • F salta • Clic der. / Shift mira • R recarga • H curar.
       </div>
-      <button id="btnPlay" class="play-btn" type="button">¡Caer en El Pueblo!</button>
+      <div class="lobby-cta-group">
+        <button id="btnReady" class="ready-btn" type="button">✋ Preparado</button>
+        <button id="btnPlay" class="play-btn" type="button">¡Caer en El Pueblo!</button>
+      </div>
     </div>
   </div>
 
@@ -401,6 +418,7 @@
         <div class="stat-pill"><span id="aliveLbl" class="lbl">Vivos</span> <span id="aliveCount">12</span></div>
         <div class="stat-pill"><span class="lbl">Bajas</span> <span id="killCount">0</span></div>
         <div class="stat-pill"><span id="stormLbl" class="lbl">Zona</span> <span id="stormTimer">30s</span></div>
+        <button id="btnFullscreenHud" class="hud-btn-sm" type="button" title="Pantalla completa">⛶</button>
         <button id="btnMuteHud" class="hud-btn-sm" type="button">🔊</button>
         <button id="btnExitLobby" class="hud-btn-sm" type="button">Menú</button>
       </div>
@@ -434,16 +452,16 @@
       <span class="joy-lbl">MOVER</span>
     </div>
 
-    <!-- Right Actions + Single Fire-Aim Joystick -->
-    <div class="action-row">
+    <!-- Right Radial Cluster: 4 Action Buttons in Arc around Fire-Aim Joystick -->
+    <div class="right-controls-cluster">
+      <button id="btnAim" class="act-btn" type="button">MIRA</button>
       <button id="btnJump" class="act-btn" type="button">SALTO</button>
       <button id="btnCrouch" class="act-btn" type="button">AGAC.</button>
       <button id="btnReload" class="act-btn" type="button">REC.</button>
-      <button id="btnAim" class="act-btn" type="button">MIRA</button>
-    </div>
-    <div id="fireJoystickZone" class="joy-base">
-      <div id="fireJoystickKnob" class="joy-knob">🔥</div>
-      <span class="joy-lbl">DISPARAR</span>
+      <div id="fireJoystickZone" class="joy-base">
+        <div id="fireJoystickKnob" class="joy-knob">🔥</div>
+        <span class="joy-lbl">DISPARAR</span>
+      </div>
     </div>
 
     <div class="weapon-bar"><div id="weaponSlots" class="weapon-slots"></div></div>
@@ -796,12 +814,34 @@
     const onlineStatusTextEl = document.getElementById("onlineStatusText");
     const onlinePlayersListEl = document.getElementById("onlinePlayersList");
     const btnPlayEl = document.getElementById("btnPlay");
+    const btnReadyEl = document.getElementById("btnReady");
+
+    // Force Fullscreen helper (triggers automatically on first tap/click & mode/match start)
+    function requestGameFullscreen() {
+      const el = document.documentElement;
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (fn) { try { const p = fn.call(el); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
+    }
+    function toggleGameFullscreen() {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exitFn) { try { exitFn.call(document); } catch (_) {} }
+      } else {
+        requestGameFullscreen();
+      }
+    }
+    const autoFsOnce = () => { requestGameFullscreen(); window.removeEventListener("pointerdown", autoFsOnce); window.removeEventListener("touchstart", autoFsOnce); };
+    window.addEventListener("pointerdown", autoFsOnce, { passive: true });
+    window.addEventListener("touchstart", autoFsOnce, { passive: true });
+    document.getElementById("btnFullscreenHud").addEventListener("click", (e) => { e.stopPropagation(); toggleGameFullscreen(); });
 
     const myPlayerId = "p_" + Math.random().toString(36).slice(2, 10);
     let gameMode = "bots"; // "bots" | "online"
     let playerAlias = (localStorage.getItem("toonfire_alias") || "").trim();
     let onlineRoomCode = (localStorage.getItem("toonfire_room") || "PUEBLO-1").trim().toUpperCase() || "PUEBLO-1";
     let netRoom = null, netSyncAccum = 0, lobbyHeartbeatTimer = null, netStatus = "idle";
+    let localReady = false, readyNoticeText = "", readyNoticeUntil = 0, readyCountdownTimer = null, readyCountdownSec = 0;
     const remotePlayers = new Map();
 
     aliasInputEl.value = playerAlias;
@@ -818,24 +858,80 @@
       return CHARACTERS.find(c => c.id === cid) || CHARACTERS[0];
     }
 
+    function cancelReadyCountdown() {
+      if (readyCountdownTimer) { clearInterval(readyCountdownTimer); readyCountdownTimer = null; }
+      readyCountdownSec = 0;
+    }
+
+    function checkAllReadyAndLaunch() {
+      if (gameMode !== "online" || gameRunning) return;
+      const lobbyPeers = Array.from(remotePlayers.values()).filter(rp => !rp.inMatch);
+      const totalLobby = 1 + lobbyPeers.length;
+      const readyCount = (localReady ? 1 : 0) + lobbyPeers.filter(rp => rp.ready).length;
+
+      if (totalLobby >= 2 && readyCount === totalLobby) {
+        if (!readyCountdownTimer) {
+          readyCountdownSec = 3;
+          updateOnlineRosterUI();
+          readyCountdownTimer = setInterval(() => {
+            readyCountdownSec--;
+            if (readyCountdownSec <= 0) {
+              cancelReadyCountdown();
+              if (!gameRunning && gameMode === "online") startMatch();
+            } else {
+              updateOnlineRosterUI();
+            }
+          }, 1000);
+        }
+      } else {
+        cancelReadyCountdown();
+      }
+    }
+
     function updateOnlineRosterUI() {
-      const names = [playerAlias + " (Tú)"];
-      remotePlayers.forEach(rp => names.push(rp.name));
-      const total = names.length;
+      const lobbyPeers = Array.from(remotePlayers.values()).filter(rp => !rp.inMatch);
+      const inMatchPeers = Array.from(remotePlayers.values()).filter(rp => rp.inMatch);
+      const total = 1 + remotePlayers.size;
+      const totalLobby = 1 + lobbyPeers.length;
+      const readyCount = (localReady ? 1 : 0) + lobbyPeers.filter(rp => rp.ready).length;
+
       if (gameMode === "online") {
         lobbyModeBadgeEl.classList.add("online");
         lobbyModeBadgeEl.textContent = `👤 ${playerAlias} • 🌐 ${onlineRoomCode} (${total})`;
         onlineRosterBarEl.classList.add("active");
-        onlineStatusTextEl.textContent = netStatus === "connected"
-          ? `🟢 Conectado a sala ${onlineRoomCode}`
-          : netStatus === "reconnecting"
-          ? `🟠 Reconectando sala ${onlineRoomCode}...`
-          : `🟡 Conectando a sala ${onlineRoomCode}...`;
-        onlinePlayersListEl.textContent = `👥 En sala (${total}): ${names.slice(0, 8).join(", ")}${total > 8 ? "..." : ""}`;
+        btnReadyEl.classList.add("active");
+        btnReadyEl.classList.toggle("is-ready", localReady);
+        btnReadyEl.textContent = localReady
+          ? `✅ ¡Listo! (${readyCount}/${totalLobby})`
+          : `✋ Preparado (${readyCount}/${totalLobby})`;
+        btnPlayEl.textContent = inMatchPeers.length > 0 ? "Entrar a la partida" : "Entrar ya";
+
+        const now = performance.now();
+        if (readyCountdownSec > 0) {
+          onlineStatusTextEl.textContent = `🚀 ¡TODOS LISTOS! Cayendo en ${readyCountdownSec}...`;
+        } else if (readyNoticeText && now < readyNoticeUntil) {
+          onlineStatusTextEl.textContent = readyNoticeText;
+        } else if (netStatus === "connected") {
+          onlineStatusTextEl.textContent = totalLobby >= 2
+            ? `🟢 Sala ${onlineRoomCode} • Listos: ${readyCount}/${totalLobby}`
+            : `🟢 Sala ${onlineRoomCode} • Esperando más jugadores (o toca Preparado)`;
+        } else if (netStatus === "reconnecting") {
+          onlineStatusTextEl.textContent = `🟠 Reconectando sala ${onlineRoomCode}...`;
+        } else {
+          onlineStatusTextEl.textContent = `🟡 Conectando a sala ${onlineRoomCode}...`;
+        }
+
+        const tags = [`${playerAlias} (Tú) ${localReady ? "✅" : "⏳"}`];
+        remotePlayers.forEach(rp => {
+          tags.push(`${rp.name} ${rp.inMatch ? "🎮" : (rp.ready ? "✅" : "⏳")}`);
+        });
+        onlinePlayersListEl.textContent = `👥 En sala (${total}): ${tags.slice(0, 8).join(" • ")}${total > 8 ? "..." : ""}`;
       } else {
         lobbyModeBadgeEl.classList.remove("online");
         lobbyModeBadgeEl.textContent = `👤 ${playerAlias} • 🤖 Sala con Bots`;
         onlineRosterBarEl.classList.remove("active");
+        btnReadyEl.classList.remove("active");
+        btnPlayEl.textContent = "¡Caer en El Pueblo!";
       }
     }
 
@@ -853,6 +949,8 @@
     }
 
     function disconnectOnlineRoom() {
+      cancelReadyCountdown();
+      localReady = false;
       if (lobbyHeartbeatTimer) { clearInterval(lobbyHeartbeatTimer); lobbyHeartbeatTimer = null; }
       if (netRoom) {
         try { netRoom.send({ t: "leave", name: playerAlias }); } catch (_) {}
@@ -876,6 +974,7 @@
           if (rp.visual && rp.visual.sprite) entityGroup.remove(rp.visual.sprite);
           remotePlayers.delete(pid);
           if (gameRunning) pushKillFeed(`⚪ ${rp.name} salió de la sala`);
+          checkAllReadyAndLaunch();
           updateOnlineRosterUI();
           if (gameRunning) updateHudUI();
         }
@@ -884,12 +983,13 @@
 
       if (msg.t === "presence") {
         let rp = remotePlayers.get(pid);
+        const wasReady = rp ? !!rp.ready : false;
         if (!rp) {
           rp = {
             id: pid, name: msg.name || "Jugador", charId: msg.charId || "bodoque", charDef: getCharById(msg.charId),
             x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0, yaw: 0, facing: 1, crouching: false, parachute: false,
             animPhase: 0, weaponId: "M4A1", hp: 100, maxHp: 100, armor: 40, kills: 0,
-            alive: false, inMatch: !!msg.inMatch, muzzleFlash: 0, fireBlip: 0, lastSeen: now, visual: null
+            alive: false, inMatch: !!msg.inMatch, ready: !!msg.ready, muzzleFlash: 0, fireBlip: 0, lastSeen: now, visual: null
           };
           remotePlayers.set(pid, rp);
         } else {
@@ -897,8 +997,15 @@
           rp.charId = msg.charId || rp.charId;
           rp.charDef = getCharById(rp.charId);
           rp.inMatch = !!msg.inMatch;
+          rp.ready = !!msg.ready;
           rp.lastSeen = now;
         }
+        if (!wasReady && rp.ready && !gameRunning) {
+          readyNoticeText = `✅ ¡${rp.name} está preparado para jugar!`;
+          readyNoticeUntil = now + 3500;
+          sound.playPickup();
+        }
+        checkAllReadyAndLaunch();
         updateOnlineRosterUI();
         return;
       }
@@ -912,7 +1019,7 @@
             x: msg.x, y: msg.y, z: msg.z, tx: msg.x, ty: msg.y, tz: msg.z, yaw: msg.yaw || 0, facing: msg.facing || 1,
             crouching: !!msg.crouching, parachute: !!msg.parachute, animPhase: msg.animPhase || 0,
             weaponId: msg.weaponId || "M4A1", hp: msg.hp ?? 100, maxHp: msg.maxHp ?? 100, armor: msg.armor ?? 0,
-            kills: msg.kills || 0, alive: msg.alive !== false, inMatch: true,
+            kills: msg.kills || 0, alive: msg.alive !== false, inMatch: true, ready: false,
             muzzleFlash: msg.muzzleFlash || 0, fireBlip: 0, lastSeen: now, visual: null
           };
           remotePlayers.set(pid, rp);
@@ -925,7 +1032,7 @@
           rp.crouching = !!msg.crouching; rp.parachute = !!msg.parachute;
           rp.animPhase = msg.animPhase || 0; rp.weaponId = msg.weaponId || "M4A1";
           rp.hp = msg.hp ?? rp.hp; rp.maxHp = msg.maxHp ?? rp.maxHp; rp.armor = msg.armor ?? rp.armor;
-          rp.kills = msg.kills || 0; rp.alive = msg.alive !== false; rp.inMatch = true;
+          rp.kills = msg.kills || 0; rp.alive = msg.alive !== false; rp.inMatch = true; rp.ready = false;
           if (msg.muzzleFlash > 0) rp.muzzleFlash = Math.max(rp.muzzleFlash, msg.muzzleFlash);
           rp.lastSeen = now;
         }
@@ -975,6 +1082,11 @@
       }
     }
 
+    function sendLobbyPresenceNow() {
+      if (!netRoom || gameRunning) return;
+      netRoom.send({ t: "presence", name: playerAlias, charId: CHARACTERS[selectedCharIdx].id, inMatch: false, ready: localReady });
+    }
+
     function connectOnlineRoom() {
       disconnectOnlineRoom();
       netStatus = "connecting";
@@ -984,14 +1096,14 @@
         onMessage: handleNetMessage,
         onStatus: (st) => {
           netStatus = st;
+          if (st === "connected") sendLobbyPresenceNow();
           updateOnlineRosterUI();
         }
       });
       netRoom.connect();
       const sendLobbyPresence = () => {
         if (!netRoom || gameRunning) return;
-        netRoom.send({ t: "presence", name: playerAlias, charId: CHARACTERS[selectedCharIdx].id, inMatch: false });
-        // Prune stale lobby peers
+        sendLobbyPresenceNow();
         const now = performance.now();
         let changed = false;
         remotePlayers.forEach((rp, pid) => {
@@ -1000,15 +1112,33 @@
             remotePlayers.delete(pid); changed = true;
           }
         });
-        if (changed) updateOnlineRosterUI();
+        if (changed) { checkAllReadyAndLaunch(); updateOnlineRosterUI(); }
       };
-      setTimeout(sendLobbyPresence, 300);
-      lobbyHeartbeatTimer = setInterval(sendLobbyPresence, 1800);
+      setTimeout(sendLobbyPresence, 250);
+      lobbyHeartbeatTimer = setInterval(sendLobbyPresence, 1500);
       updateOnlineRosterUI();
     }
 
+    btnReadyEl.addEventListener("click", () => {
+      sound.init();
+      requestGameFullscreen();
+      if (gameMode !== "online") return;
+      localReady = !localReady;
+      if (localReady) {
+        sound.playPickup();
+        readyNoticeText = "✅ ¡Estás preparado! Avisando a la sala...";
+        readyNoticeUntil = performance.now() + 2500;
+      } else {
+        cancelReadyCountdown();
+      }
+      sendLobbyPresenceNow();
+      checkAllReadyAndLaunch();
+      updateOnlineRosterUI();
+    });
+
     function enterMode(mode) {
       sound.init();
+      requestGameFullscreen();
       playerAlias = sanitizeAlias(aliasInputEl.value);
       aliasInputEl.value = playerAlias;
       localStorage.setItem("toonfire_alias", playerAlias);
@@ -1017,9 +1147,10 @@
       localStorage.setItem("toonfire_room", onlineRoomCode);
 
       gameMode = mode;
+      localReady = false;
+      cancelReadyCountdown();
       startScreenEl.classList.add("hidden");
       lobbyEl.classList.remove("hidden");
-      btnPlayEl.textContent = mode === "online" ? "¡Entrar a la Sala Online!" : "¡Caer en El Pueblo!";
       if (mode === "online") connectOnlineRoom();
       else disconnectOnlineRoom();
       updateOnlineRosterUI();
@@ -1230,13 +1361,29 @@
     );
 
     const btnAim = document.getElementById("btnAim"), btnMedkit = document.getElementById("btnMedkit");
-    btnAim.addEventListener("click", (e) => { e.stopPropagation(); toggleAim(!player.aiming); });
-    document.getElementById("btnJump").addEventListener("click", (e) => { e.stopPropagation(); tryJump(); });
-    document.getElementById("btnCrouch").addEventListener("click", (e) => { e.stopPropagation(); if (player) player.crouching = !player.crouching; });
-    document.getElementById("btnReload").addEventListener("click", (e) => { e.stopPropagation(); startReload(); });
-    btnMedkit.addEventListener("click", (e) => { e.stopPropagation(); useMedkit(); });
-    document.getElementById("btnPlay").addEventListener("click", startMatch);
-    document.getElementById("btnPlayAgain").addEventListener("click", startMatch);
+    // Multi-touch safe tap handler so SALTO/AGAC./REC./MIRA work simultaneously while moving!
+    function bindTapBtn(el, fn) {
+      let lastTouchTs = 0;
+      el.addEventListener("touchstart", (e) => {
+        e.preventDefault(); e.stopPropagation(); sound.init();
+        lastTouchTs = performance.now();
+        el.classList.add("pressed");
+        fn();
+        setTimeout(() => el.classList.remove("pressed"), 110);
+      }, { passive: false });
+      el.addEventListener("mousedown", (e) => {
+        if (performance.now() - lastTouchTs < 450) return;
+        e.stopPropagation(); sound.init();
+        fn();
+      });
+    }
+    bindTapBtn(btnAim, () => toggleAim(!player.aiming));
+    bindTapBtn(document.getElementById("btnJump"), () => tryJump());
+    bindTapBtn(document.getElementById("btnCrouch"), () => { if (player) player.crouching = !player.crouching; });
+    bindTapBtn(document.getElementById("btnReload"), () => startReload());
+    bindTapBtn(btnMedkit, () => useMedkit());
+    document.getElementById("btnPlay").addEventListener("click", () => { requestGameFullscreen(); localReady = false; cancelReadyCountdown(); startMatch(); });
+    document.getElementById("btnPlayAgain").addEventListener("click", () => { requestGameFullscreen(); startMatch(); });
     document.getElementById("btnLobbyAgain").addEventListener("click", returnToLobby);
     document.getElementById("btnExitLobby").addEventListener("click", returnToLobby);
 
@@ -1244,9 +1391,10 @@
     document.getElementById("btnMuteLobby").addEventListener("click", () => { sound.toggleMute(); syncMuteButtons(); });
     document.getElementById("btnMuteHud").addEventListener("click", () => { sound.toggleMute(); syncMuteButtons(); });
     function returnToLobby() {
-      gameRunning = false; input.firing = false; input.aimX = input.aimY = input.fireAimX = input.fireAimY = 0;
+      gameRunning = false; localReady = false; cancelReadyCountdown();
+      input.firing = false; input.aimX = input.aimY = input.fireAimX = input.fireAimY = 0;
       if (gameMode === "online" && netRoom) {
-        netRoom.send({ t: "presence", name: playerAlias, charId: CHARACTERS[selectedCharIdx].id, inMatch: false });
+        sendLobbyPresenceNow();
       }
       hudEl.classList.remove("active"); endModalEl.classList.remove("active"); sniperScopeEl.classList.remove("active"); lobbyEl.classList.remove("hidden");
       updateOnlineRosterUI();
@@ -1403,12 +1551,36 @@
       updateHudUI();
     }
 
+    const bloodDrops = [];
+    function spawnBloodDroplets(count = 7) {
+      const w = fxCanvas.width || window.innerWidth, h = fxCanvas.height || window.innerHeight;
+      for (let i = 0; i < count; i++) {
+        // Keep center crosshair clear: spawn around outer ring of screen
+        const ang = Math.random() * Math.PI * 2;
+        const radX = (0.28 + Math.random() * 0.21) * w;
+        const radY = (0.26 + Math.random() * 0.22) * h;
+        const x = Math.max(18, Math.min(w - 18, w * 0.5 + Math.cos(ang) * radX));
+        const y = Math.max(18, Math.min(h - 18, h * 0.5 + Math.sin(ang) * radY));
+        bloodDrops.push({
+          x, y, r: 4 + Math.random() * 7.5,
+          vy: 14 + Math.random() * 24,
+          life: 0.95 + Math.random() * 0.45,
+          maxLife: 1.35,
+          sats: Array.from({ length: 2 }, () => ({
+            dx: (Math.random() - 0.5) * 22, dy: (Math.random() - 0.5) * 22, r: 1.8 + Math.random() * 2.8
+          }))
+        });
+      }
+      while (bloodDrops.length > 26) bloodDrops.shift();
+    }
+
     function damagePlayer(amount, sourceName, weaponName, sourceId = null) {
       if (!player.alive || gameOver) return;
       if (sourceName === "Zona" && player.charDef.stormResist) amount *= player.charDef.stormResist;
       if (player.armor > 0 && sourceName !== "Zona") { const absorbed = Math.min(player.armor, amount * 0.45); player.armor -= absorbed; amount -= absorbed; }
       player.hp -= amount;
-      damageFlashEl.classList.add("hit"); setTimeout(() => damageFlashEl.classList.remove("hit"), 120);
+      damageFlashEl.classList.add("hit"); setTimeout(() => damageFlashEl.classList.remove("hit"), 190);
+      if (sourceName !== "Zona") spawnBloodDroplets(7);
       if (player.hp <= 0) {
         player.hp = 0; player.alive = false;
         pushKillFeed(`${sourceName} [${weaponName}] ✕ ${player.name}`);
@@ -1469,10 +1641,10 @@
     function updateSimulation(dt, cam) {
       if (bannerTimer > 0) { bannerTimer -= dt; if (bannerTimer <= 0) bannerTextEl.style.display = "none"; }
 
-      // Right-hand Aim & Fire joystick camera rotation
-      const lookX = input.aimX + input.fireAimX;
-      const lookY = input.aimY + input.fireAimY;
-      if (Math.abs(lookX) > 0.05 || Math.abs(lookY) > 0.05) {
+      // Right-hand Fire-Aim joystick camera rotation (50% smoother sensitivity)
+      const lookX = input.aimX + input.fireAimX * 0.5;
+      const lookY = input.aimY + input.fireAimY * 0.5;
+      if (Math.abs(lookX) > 0.04 || Math.abs(lookY) > 0.04) {
         const lookSpeed = player.aiming ? (getCurrentWeapon().sniper ? 0.95 : 1.75) : 2.7;
         player.yaw -= lookX * lookSpeed * dt;
         player.pitch = Math.max(-0.62, Math.min(0.52, player.pitch - lookY * (lookSpeed * 0.72) * dt));
@@ -1717,6 +1889,28 @@
 
     function renderFXOverlay(dt) {
       fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+      // Subtle blood droplets on screen when hit
+      for (let i = bloodDrops.length - 1; i >= 0; i--) {
+        const d = bloodDrops[i];
+        d.life -= dt;
+        d.y += d.vy * dt * (d.life / d.maxLife);
+        if (d.life <= 0) { bloodDrops.splice(i, 1); continue; }
+        const alpha = Math.min(0.52, (d.life / d.maxLife) * 0.58);
+        fxCtx.save();
+        fxCtx.fillStyle = `rgba(165, 16, 28, ${alpha.toFixed(3)})`;
+        fxCtx.beginPath();
+        fxCtx.ellipse(d.x, d.y, d.r * 0.85, d.r * 1.18, 0, 0, Math.PI * 2);
+        fxCtx.fill();
+        for (let s = 0; s < d.sats.length; s++) {
+          const sat = d.sats[s];
+          fxCtx.beginPath();
+          fxCtx.arc(d.x + sat.dx, d.y + sat.dy, sat.r, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+        fxCtx.restore();
+      }
+
       const v = new THREE.Vector3();
       for (let i = floatTexts.length - 1; i >= 0; i--) {
         const ft = floatTexts[i]; ft.y += 1.5 * dt; ft.life -= dt;

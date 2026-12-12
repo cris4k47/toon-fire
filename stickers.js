@@ -1,9 +1,9 @@
 export const CHARACTERS = [
   { id: "bodoque", name: "J.C. Bodoque", emoji: "🐰", role: "31 Minutos", tag: "Conejo periodista de Nota Verde", perk: "🌿 +5% Velocidad y +1 Botiquín", speedMult: 1.05, medkitBonus: 1, bodyColor: "#374151", headColor: "#dc2626", accentColor: "#ef4444", legsColor: "#1f2937" },
   { id: "guaripolo", name: "Guaripolo", emoji: "🧡", role: "31 Minutos", tag: "El personaje favorito de los niños", perk: "🔥 +12% Daño con todas las armas", speedMult: 1.01, dmgMult: 1.12, bodyColor: "#ea580c", headColor: "#fb923c", accentColor: "#2563eb", legsColor: "#c2410c" },
-  { id: "antonia", name: "Antonia", emoji: "🧚", role: "Especial", tag: "Hada mágica con alas brillantes", perk: "✨ Salto mágico y +8% Velocidad", speedMult: 1.08, jumpMult: 1.30, bodyColor: "#65a30d", headColor: "#fde047", accentColor: "#a3e635", legsColor: "#4d7c0f" },
+  { id: "antonia", name: "Tinquerbel", emoji: "🧚", role: "Especial", tag: "Hada mágica con alas brillantes", perk: "✨ Salto mágico y +8% Velocidad", speedMult: 1.08, jumpMult: 1.30, bodyColor: "#65a30d", headColor: "#fde047", accentColor: "#a3e635", legsColor: "#4d7c0f" },
   { id: "huachimingo", name: "Huachimingo", emoji: "🐾", role: "31 Minutos", tag: "El último de su especie", perk: "🛡 Empieza con +30 de Escudo", speedMult: 1.02, armorBonus: 30, bodyColor: "#78716c", headColor: "#a8a29e", accentColor: "#44403c", legsColor: "#57534e" },
-  { id: "cerdoclima", name: "Cerdo Clima", emoji: "⛅", role: "31 Minutos", tag: "Meteorólogo del informe del tiempo", perk: "⛅ 50% menos daño en la Tormenta", speedMult: 1.0, stormResist: 0.5, bodyColor: "#1d4ed8", headColor: "#f9a8d4", accentColor: "#facc15", legsColor: "#1e293b" },
+  { id: "cerdoclima", name: "Cerdo Clima", emoji: "⛅", role: "31 Minutos", tag: "Cerdito tejido del informe del tiempo", perk: "⛅ 50% menos daño en la Tormenta", speedMult: 1.0, stormResist: 0.5, bodyColor: "#334e68", headColor: "#e8e2d5", accentColor: "#f472b6", legsColor: "#1e293b" },
   { id: "angelina", name: "Angelina", emoji: "🩰", role: "Animado", tag: "Ratoncita bailarina con tutú", perk: "🩰 Salto alto y +7% Velocidad", speedMult: 1.07, jumpMult: 1.25, bodyColor: "#f472b6", headColor: "#f8fafc", accentColor: "#fbcfe8", legsColor: "#ec4899" },
   { id: "tungtung", name: "Tung Tung", emoji: "🪵", role: "Meme", tag: "Tung Tung Sahur (Madera dura)", perk: "🪵 +25 de Vida máxima", speedMult: 0.98, hpBonus: 25, bodyColor: "#92400e", headColor: "#b45309", accentColor: "#78350f", legsColor: "#713f12" },
   { id: "porky", name: "Porky", emoji: "🐷", role: "Animado", tag: "Inspirada en cerdita animada", perk: "⚡ Corre +6% más rápido", speedMult: 1.06, bodyColor: "#e11d48", headColor: "#fbcfe8", accentColor: "#f472b6", legsColor: "#1f2937" },
@@ -101,13 +101,22 @@ loadRigAssets(GUARIPOLO_RIG, {
   legR: "./assets/guaripolo_leg_r.png"
 });
 
-// Custom Fairy Sprite: Antonia (Hovering Magical Fairy Sticker)
+// Custom Fairy Sprite: Tinquerbel (Hovering Magical Fairy Sticker)
 export const ANTONIA_RIG = {
   ready: false, w: 241, h: 320,
   full: null, fullW: null
 };
 loadRigAssets(ANTONIA_RIG, {
   full: "./assets/antonia.png"
+});
+
+// Custom Knitted Puppet Sprite: Cerdo Clima
+export const CERDOCLIMA_RIG = {
+  ready: false, w: 243, h: 280,
+  full: null, fullW: null
+};
+loadRigAssets(CERDOCLIMA_RIG, {
+  full: "./assets/cerdoclima.png"
 });
 
 export function drawRealisticWeapon(g, weapon, x, y, u, muzzleFlash = 0) {
@@ -266,6 +275,37 @@ function drawAntoniaFairy(g, w, h, scale, animPhase, opts, outlineOnly) {
   return true;
 }
 
+function drawCerdoClimaPuppet(g, w, h, scale, animPhase, opts, outlineOnly) {
+  if (!CERDOCLIMA_RIG.ready) return false;
+  const sprH = h * 1.28;
+  const sprW = sprH * (CERDOCLIMA_RIG.w / CERDOCLIMA_RIG.h);
+  const hop = Math.abs(Math.sin(animPhase)) * (h * 0.085);
+  const tilt = Math.sin(animPhase) * 0.09;
+  const ox = -sprW * 0.48;
+  const oy = -sprH + sprH * 0.04 - hop;
+
+  g.save();
+  const px = ox + sprW * 0.48, py = oy + sprH * 0.85;
+  g.translate(px, py);
+  g.rotate(tilt);
+  g.translate(-px, -py);
+
+  if (outlineOnly) {
+    const o = CERDOCLIMA_RIG.fullW;
+    const pScaleX = sprW / CERDOCLIMA_RIG.w;
+    const pScaleY = sprH / CERDOCLIMA_RIG.h;
+    g.drawImage(o.canvas, ox - o.pad * pScaleX, oy - o.pad * pScaleY, o.canvas.width * pScaleX, o.canvas.height * pScaleY);
+  } else {
+    g.drawImage(CERDOCLIMA_RIG.full, ox, oy, sprW, sprH);
+  }
+  g.restore();
+
+  if (!outlineOnly && opts.weapon) {
+    drawRealisticWeapon(g, opts.weapon, sprW * 0.06, -sprH * 0.34 - hop, h / 11.2, opts.muzzleFlash || 0);
+  }
+  return true;
+}
+
 function drawStickerBodyPass(g, charDef, w, h, scale, animPhase, opts, outlineOnly) {
   const swing = Math.sin(animPhase) * (w * 0.24);
   const bob = Math.abs(Math.cos(animPhase)) * (h * 0.035);
@@ -293,6 +333,9 @@ function drawStickerBodyPass(g, charDef, w, h, scale, animPhase, opts, outlineOn
   }
   if (charDef.id === "antonia" && ANTONIA_RIG.ready) {
     if (drawAntoniaFairy(g, w, h, scale, animPhase, opts, outlineOnly)) return;
+  }
+  if (charDef.id === "cerdoclima" && CERDOCLIMA_RIG.ready) {
+    if (drawCerdoClimaPuppet(g, w, h, scale, animPhase, opts, outlineOnly)) return;
   }
 
   if (charDef.id === "tungtung") {
@@ -498,12 +541,74 @@ export function drawCartoonCharacter(g, charDef, x, y, scale, animPhase, opts = 
   }
 
   if (opts.parachute) {
-    const canopyY = -h * 1.68, canopyW = w * 2.6;
-    g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = Math.max(1, scale * 0.03);
-    g.beginPath(); g.moveTo(-w * 0.25, -h * 0.7); g.lineTo(-canopyW * 0.42, canopyY + h * 0.15); g.moveTo(w * 0.25, -h * 0.7); g.lineTo(canopyW * 0.42, canopyY + h * 0.15); g.stroke();
-    g.fillStyle = "#f59e0b"; g.beginPath(); g.arc(0, canopyY + h * 0.2, canopyW * 0.5, Math.PI, 0); g.closePath(); g.fill();
-    g.fillStyle = "#ef4444"; g.beginPath(); g.arc(0, canopyY + h * 0.2, canopyW * 0.5, Math.PI * 1.32, Math.PI * 1.68); g.lineTo(0, canopyY + h * 0.2); g.closePath(); g.fill();
-    g.strokeStyle = "#1e293b"; g.lineWidth = Math.max(1, scale * 0.035); g.stroke();
+    const canopyY = -h * 1.92;
+    const canopyW = w * 3.15;
+    const canopyH = h * 0.46;
+    const cells = 7;
+
+    // 1) Tactical Harness & Converging Shroud Lines (A/B/C lines + risers)
+    g.save();
+    const riserLX = -w * 0.28, riserRX = w * 0.28, riserY = -h * 0.92;
+    g.strokeStyle = "rgba(226, 232, 240, 0.72)";
+    g.lineWidth = Math.max(0.85, scale * 0.022);
+    for (let i = 0; i <= cells; i++) {
+      const t = i / cells;
+      const sx = (t - 0.5) * canopyW;
+      const arch = Math.cos((t - 0.5) * Math.PI) * canopyH * 0.34;
+      const sy = canopyY + canopyH * 0.58 - arch;
+      const rx = i <= cells / 2 ? riserLX : riserRX;
+      g.beginPath();
+      g.moveTo(rx, riserY);
+      g.lineTo(sx, sy);
+      g.stroke();
+    }
+    // Thick webbing risers from shoulder harness
+    g.strokeStyle = "#1e293b";
+    g.lineWidth = Math.max(2.0, scale * 0.055);
+    g.beginPath();
+    g.moveTo(-w * 0.2, -h * 0.52); g.lineTo(riserLX, riserY);
+    g.moveTo(w * 0.2, -h * 0.52); g.lineTo(riserRX, riserY);
+    g.stroke();
+
+    // 2) Realistic Multi-Cell Ram-Air Canopy (ripstop nylon shading + air vents)
+    const cellPalette = ["#3f4d36", "#4b5a40", "#55644a", "#c2592b", "#55644a", "#4b5a40", "#3f4d36"];
+    for (let i = 0; i < cells; i++) {
+      const t0 = i / cells, t1 = (i + 1) / cells, tm = (t0 + t1) * 0.5;
+      const x0 = (t0 - 0.5) * canopyW, x1 = (t1 - 0.5) * canopyW, xm = (tm - 0.5) * canopyW;
+      const arch0 = Math.cos((t0 - 0.5) * Math.PI) * canopyH * 0.34;
+      const arch1 = Math.cos((t1 - 0.5) * Math.PI) * canopyH * 0.34;
+      const archM = Math.cos((tm - 0.5) * Math.PI) * canopyH * 0.38;
+
+      const topY0 = canopyY - arch0, topY1 = canopyY - arch1, topYM = canopyY - archM - canopyH * 0.14;
+      const botY0 = canopyY + canopyH * 0.58 - arch0, botY1 = canopyY + canopyH * 0.58 - arch1;
+
+      const grad = g.createLinearGradient(xm, topYM, xm, botY0 + 8);
+      grad.addColorStop(0, shadeHex(cellPalette[i], 1.22));
+      grad.addColorStop(0.55, cellPalette[i]);
+      grad.addColorStop(1, shadeHex(cellPalette[i], 0.62));
+
+      g.fillStyle = grad;
+      g.beginPath();
+      g.moveTo(x0, botY0);
+      g.lineTo(x0, topY0);
+      g.quadraticCurveTo(xm, topYM, x1, topY1);
+      g.lineTo(x1, botY1);
+      g.quadraticCurveTo(xm, (botY0 + botY1) * 0.5 - canopyH * 0.08, x0, botY0);
+      g.closePath();
+      g.fill();
+
+      // Reinforced ripstop seam line
+      g.strokeStyle = "rgba(15, 23, 42, 0.72)";
+      g.lineWidth = Math.max(1.0, scale * 0.025);
+      g.stroke();
+
+      // Darkened ram-air intake vent opening under each cell
+      g.fillStyle = "rgba(15, 23, 42, 0.55)";
+      g.beginPath();
+      g.ellipse(xm, (botY0 + botY1) * 0.5 - canopyH * 0.06, (x1 - x0) * 0.34, canopyH * 0.1, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
   }
 
   g.save();
