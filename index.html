@@ -1641,9 +1641,9 @@
     function updateSimulation(dt, cam) {
       if (bannerTimer > 0) { bannerTimer -= dt; if (bannerTimer <= 0) bannerTextEl.style.display = "none"; }
 
-      // Right-hand Fire-Aim joystick camera rotation (50% smoother sensitivity)
-      const lookX = input.aimX + input.fireAimX * 0.5;
-      const lookY = input.aimY + input.fireAimY * 0.5;
+      // Right-hand Fire-Aim joystick camera rotation (reduced 50% + 20% = 0.4x)
+      const lookX = input.aimX + input.fireAimX * 0.4;
+      const lookY = input.aimY + input.fireAimY * 0.4;
       if (Math.abs(lookX) > 0.04 || Math.abs(lookY) > 0.04) {
         const lookSpeed = player.aiming ? (getCurrentWeapon().sniper ? 0.95 : 1.75) : 2.7;
         player.yaw -= lookX * lookSpeed * dt;

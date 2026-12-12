@@ -119,6 +119,14 @@ loadRigAssets(CERDOCLIMA_RIG, {
   full: "./assets/cerdoclima.png"
 });
 
+// Custom Patchwork Parachute Sprite
+const PARACHUTE_ASSET = { ready: false, w: 237, h: 340, img: null };
+(function loadParachute() {
+  const img = new Image();
+  img.onload = () => { PARACHUTE_ASSET.img = img; PARACHUTE_ASSET.ready = true; };
+  img.src = "./assets/parachute.png";
+})();
+
 export function drawRealisticWeapon(g, weapon, x, y, u, muzzleFlash = 0) {
   g.save();
   g.translate(x, y);
@@ -541,74 +549,16 @@ export function drawCartoonCharacter(g, charDef, x, y, scale, animPhase, opts = 
   }
 
   if (opts.parachute) {
-    const canopyY = -h * 1.92;
-    const canopyW = w * 3.15;
-    const canopyH = h * 0.46;
-    const cells = 7;
-
-    // 1) Tactical Harness & Converging Shroud Lines (A/B/C lines + risers)
-    g.save();
-    const riserLX = -w * 0.28, riserRX = w * 0.28, riserY = -h * 0.92;
-    g.strokeStyle = "rgba(226, 232, 240, 0.72)";
-    g.lineWidth = Math.max(0.85, scale * 0.022);
-    for (let i = 0; i <= cells; i++) {
-      const t = i / cells;
-      const sx = (t - 0.5) * canopyW;
-      const arch = Math.cos((t - 0.5) * Math.PI) * canopyH * 0.34;
-      const sy = canopyY + canopyH * 0.58 - arch;
-      const rx = i <= cells / 2 ? riserLX : riserRX;
-      g.beginPath();
-      g.moveTo(rx, riserY);
-      g.lineTo(sx, sy);
-      g.stroke();
+    if (PARACHUTE_ASSET.ready && PARACHUTE_ASSET.img) {
+      const paraH = h * 1.92;
+      const paraW = paraH * (PARACHUTE_ASSET.w / PARACHUTE_ASSET.h);
+      g.drawImage(PARACHUTE_ASSET.img, -paraW * 0.5, -paraH + h * 0.02, paraW, paraH);
+    } else {
+      const canopyY = -h * 1.85, canopyW = w * 2.9;
+      g.strokeStyle = "rgba(226, 232, 240, 0.78)"; g.lineWidth = Math.max(1, scale * 0.03);
+      g.beginPath(); g.moveTo(-w * 0.25, -h * 0.7); g.lineTo(-canopyW * 0.42, canopyY + h * 0.15); g.moveTo(w * 0.25, -h * 0.7); g.lineTo(canopyW * 0.42, canopyY + h * 0.15); g.stroke();
+      g.fillStyle = "#c2592b"; g.beginPath(); g.arc(0, canopyY + h * 0.2, canopyW * 0.5, Math.PI, 0); g.closePath(); g.fill();
     }
-    // Thick webbing risers from shoulder harness
-    g.strokeStyle = "#1e293b";
-    g.lineWidth = Math.max(2.0, scale * 0.055);
-    g.beginPath();
-    g.moveTo(-w * 0.2, -h * 0.52); g.lineTo(riserLX, riserY);
-    g.moveTo(w * 0.2, -h * 0.52); g.lineTo(riserRX, riserY);
-    g.stroke();
-
-    // 2) Realistic Multi-Cell Ram-Air Canopy (ripstop nylon shading + air vents)
-    const cellPalette = ["#3f4d36", "#4b5a40", "#55644a", "#c2592b", "#55644a", "#4b5a40", "#3f4d36"];
-    for (let i = 0; i < cells; i++) {
-      const t0 = i / cells, t1 = (i + 1) / cells, tm = (t0 + t1) * 0.5;
-      const x0 = (t0 - 0.5) * canopyW, x1 = (t1 - 0.5) * canopyW, xm = (tm - 0.5) * canopyW;
-      const arch0 = Math.cos((t0 - 0.5) * Math.PI) * canopyH * 0.34;
-      const arch1 = Math.cos((t1 - 0.5) * Math.PI) * canopyH * 0.34;
-      const archM = Math.cos((tm - 0.5) * Math.PI) * canopyH * 0.38;
-
-      const topY0 = canopyY - arch0, topY1 = canopyY - arch1, topYM = canopyY - archM - canopyH * 0.14;
-      const botY0 = canopyY + canopyH * 0.58 - arch0, botY1 = canopyY + canopyH * 0.58 - arch1;
-
-      const grad = g.createLinearGradient(xm, topYM, xm, botY0 + 8);
-      grad.addColorStop(0, shadeHex(cellPalette[i], 1.22));
-      grad.addColorStop(0.55, cellPalette[i]);
-      grad.addColorStop(1, shadeHex(cellPalette[i], 0.62));
-
-      g.fillStyle = grad;
-      g.beginPath();
-      g.moveTo(x0, botY0);
-      g.lineTo(x0, topY0);
-      g.quadraticCurveTo(xm, topYM, x1, topY1);
-      g.lineTo(x1, botY1);
-      g.quadraticCurveTo(xm, (botY0 + botY1) * 0.5 - canopyH * 0.08, x0, botY0);
-      g.closePath();
-      g.fill();
-
-      // Reinforced ripstop seam line
-      g.strokeStyle = "rgba(15, 23, 42, 0.72)";
-      g.lineWidth = Math.max(1.0, scale * 0.025);
-      g.stroke();
-
-      // Darkened ram-air intake vent opening under each cell
-      g.fillStyle = "rgba(15, 23, 42, 0.55)";
-      g.beginPath();
-      g.ellipse(xm, (botY0 + botY1) * 0.5 - canopyH * 0.06, (x1 - x0) * 0.34, canopyH * 0.1, 0, 0, Math.PI * 2);
-      g.fill();
-    }
-    g.restore();
   }
 
   g.save();
