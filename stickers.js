@@ -4,14 +4,14 @@ export const CHARACTERS = [
   { id: "antonia", name: "Tinquerbel", emoji: "🧚", role: "Especial", tag: "Hada mágica con alas brillantes", perk: "✨ Salto mágico y +8% Velocidad", speedMult: 1.08, jumpMult: 1.30, bodyColor: "#65a30d", headColor: "#fde047", accentColor: "#a3e635", legsColor: "#4d7c0f" },
   { id: "huachimingo", name: "Huachimingo", emoji: "🐾", role: "31 Minutos", tag: "El último de su especie", perk: "🛡 Empieza con +30 de Escudo", speedMult: 1.02, armorBonus: 30, bodyColor: "#78716c", headColor: "#a8a29e", accentColor: "#44403c", legsColor: "#57534e" },
   { id: "cerdoclima", name: "Cerdo Clima", emoji: "⛅", role: "31 Minutos", tag: "Cerdito tejido del informe del tiempo", perk: "⛅ 50% menos daño en la Tormenta", speedMult: 1.0, stormResist: 0.5, bodyColor: "#334e68", headColor: "#e8e2d5", accentColor: "#f472b6", legsColor: "#1e293b" },
-  { id: "angelina", name: "Angelina", emoji: "🩰", role: "Animado", tag: "Ratoncita bailarina con tutú", perk: "🩰 Salto alto y +7% Velocidad", speedMult: 1.07, jumpMult: 1.25, bodyColor: "#f472b6", headColor: "#f8fafc", accentColor: "#fbcfe8", legsColor: "#ec4899" },
-  { id: "tungtung", name: "Tung Tung", emoji: "🪵", role: "Meme", tag: "Tung Tung Sahur (Madera dura)", perk: "🪵 +25 de Vida máxima", speedMult: 0.98, hpBonus: 25, bodyColor: "#92400e", headColor: "#b45309", accentColor: "#78350f", legsColor: "#713f12" },
-  { id: "porky", name: "Porky", emoji: "🐷", role: "Animado", tag: "Inspirada en cerdita animada", perk: "⚡ Corre +6% más rápido", speedMult: 1.06, bodyColor: "#e11d48", headColor: "#fbcfe8", accentColor: "#f472b6", legsColor: "#1f2937" },
-  { id: "bluey", name: "Bluey Pup", emoji: "🐶", role: "Animado", tag: "Inspirado en perrito azul", perk: "🛡 Empieza con +20 Escudo", speedMult: 1.02, armorBonus: 20, bodyColor: "#3b82f6", headColor: "#60a5fa", accentColor: "#bfdbfe", legsColor: "#1d4ed8" },
-  { id: "bingo", name: "Bingo Pup", emoji: "🦊", role: "Animado", tag: "Inspirada en cachorrita naranja", perk: "🔄 Recarga 15% más rápido", speedMult: 1.04, reloadMult: 0.85, bodyColor: "#f97316", headColor: "#fdba74", accentColor: "#fef3c7", legsColor: "#c2410c" },
+  { id: "angelina", name: "Ballerina Capuchina", emoji: "☕", role: "Meme", tag: "Bailarina capuchina viral", perk: "🩰 Salto alto y +7% Velocidad", speedMult: 1.07, jumpMult: 1.25, bodyColor: "#e09f7d", headColor: "#f3d9b1", accentColor: "#c27c53", legsColor: "#d48c6a" },
+  { id: "tungtung", name: "Tuc Tuc Sahur", emoji: "🪵", role: "Meme", tag: "Tuc Tuc Sahur (Madera dura)", perk: "🪵 +25 de Vida máxima", speedMult: 0.98, hpBonus: 25, bodyColor: "#92400e", headColor: "#b45309", accentColor: "#78350f", legsColor: "#713f12" },
+  { id: "porky", name: "Peppa", emoji: "🐷", role: "Animado", tag: "La cerdita más famosa", perk: "⚡ Corre +6% más rápido", speedMult: 1.06, bodyColor: "#e11d48", headColor: "#fbcfe8", accentColor: "#f472b6", legsColor: "#1f2937" },
+  { id: "bluey", name: "Bluey", emoji: "🐶", role: "Animado", tag: "Perrita azul llena de energía", perk: "🛡 Empieza con +20 Escudo", speedMult: 1.02, armorBonus: 20, bodyColor: "#3b82f6", headColor: "#60a5fa", accentColor: "#bfdbfe", legsColor: "#1d4ed8" },
+  { id: "bingo", name: "Bingo", emoji: "🦊", role: "Animado", tag: "Cachorrita naranja valiente", perk: "🔄 Recarga 15% más rápido", speedMult: 1.04, reloadMult: 0.85, bodyColor: "#f97316", headColor: "#fdba74", accentColor: "#fef3c7", legsColor: "#c2410c" },
   { id: "cheems", name: "Cheems", emoji: "🐕", role: "Meme", tag: "Shiba táctico legendario", perk: "❤️ +15 de Vida máxima", speedMult: 1.0, hpBonus: 15, bodyColor: "#d97706", headColor: "#fcd34d", accentColor: "#dc2626", legsColor: "#92400e" },
-  { id: "pepe", name: "Pepe Pro", emoji: "🐸", role: "Meme", tag: "Ranita meme con lentes", perk: "🎯 +18% de Precisión", speedMult: 1.01, spreadMult: 0.82, bodyColor: "#15803d", headColor: "#4ade80", accentColor: "#111827", legsColor: "#166534" },
-  { id: "capy", name: "Capy Boss", emoji: "🍊", role: "Meme", tag: "Carpincho chill con mandarina", perk: "🩹 Empieza con +1 Botiquín", speedMult: 0.99, medkitBonus: 1, bodyColor: "#78350f", headColor: "#a16207", accentColor: "#fb923c", legsColor: "#451a03" }
+  { id: "pepe", name: "Pepe el Sapo", emoji: "🐸", role: "Meme", tag: "El sapo más clásico de los memes", perk: "🎯 +18% de Precisión", speedMult: 1.01, spreadMult: 0.82, bodyColor: "#15803d", headColor: "#4ade80", accentColor: "#1d4ed8", legsColor: "#166534" },
+  { id: "capy", name: "Capibara", emoji: "🍊", role: "Meme", tag: "Capibara chill con corazón", perk: "🩹 Empieza con +1 Botiquín", speedMult: 0.99, medkitBonus: 1, bodyColor: "#c27849", headColor: "#e09f74", accentColor: "#f472b6", legsColor: "#78350f" }
 ];
 
 export const WEAPONS = {
@@ -110,13 +110,24 @@ loadRigAssets(ANTONIA_RIG, {
   full: "./assets/antonia.png"
 });
 
-// Custom Knitted Puppet Sprite: Cerdo Clima
-export const CERDOCLIMA_RIG = {
-  ready: false, w: 243, h: 280,
-  full: null, fullW: null
+// Unified Single-Image Custom Vinyl Sticker Sprites
+const CUSTOM_SPRITE_DEFS = {
+  cerdoclima: { src: "./assets/cerdoclima.png", w: 243, h: 280, heightMult: 1.28, gunX: 0.06, gunY: 0.34 },
+  porky:      { src: "./assets/peppa.png",      w: 218, h: 300, heightMult: 1.32, gunX: 0.06, gunY: 0.36 },
+  tungtung:   { src: "./assets/tungtung.png",   w: 145, h: 300, heightMult: 1.42, gunX: 0.06, gunY: 0.44 },
+  angelina:   { src: "./assets/ballerina.png",  w: 255, h: 300, heightMult: 1.34, gunX: 0.06, gunY: 0.38 },
+  cheems:     { src: "./assets/cheems.png",     w: 224, h: 300, heightMult: 1.30, gunX: 0.05, gunY: 0.38 },
+  pepe:       { src: "./assets/pepe.png",       w: 188, h: 300, heightMult: 1.38, gunX: 0.05, gunY: 0.42 },
+  capy:       { src: "./assets/capibara.png",   w: 245, h: 300, heightMult: 1.24, gunX: 0.06, gunY: 0.36 },
+  bingo:      { src: "./assets/bingo.png",      w: 225, h: 300, heightMult: 1.32, gunX: 0.06, gunY: 0.38 },
+  bluey:      { src: "./assets/bluey.png",      w: 202, h: 300, heightMult: 1.34, gunX: 0.06, gunY: 0.38 }
 };
-loadRigAssets(CERDOCLIMA_RIG, {
-  full: "./assets/cerdoclima.png"
+export const CUSTOM_SPRITES = {};
+Object.keys(CUSTOM_SPRITE_DEFS).forEach((id) => {
+  const def = CUSTOM_SPRITE_DEFS[id];
+  const rig = { ready: false, w: def.w, h: def.h, heightMult: def.heightMult, gunX: def.gunX, gunY: def.gunY, full: null, fullW: null };
+  CUSTOM_SPRITES[id] = rig;
+  loadRigAssets(rig, { full: def.src });
 });
 
 // Custom Patchwork Parachute Sprite
@@ -283,14 +294,14 @@ function drawAntoniaFairy(g, w, h, scale, animPhase, opts, outlineOnly) {
   return true;
 }
 
-function drawCerdoClimaPuppet(g, w, h, scale, animPhase, opts, outlineOnly) {
-  if (!CERDOCLIMA_RIG.ready) return false;
-  const sprH = h * 1.28;
-  const sprW = sprH * (CERDOCLIMA_RIG.w / CERDOCLIMA_RIG.h);
-  const hop = Math.abs(Math.sin(animPhase)) * (h * 0.085);
-  const tilt = Math.sin(animPhase) * 0.09;
+function drawCustomSticker(rig, g, w, h, scale, animPhase, opts, outlineOnly) {
+  if (!rig || !rig.ready) return false;
+  const sprH = h * (rig.heightMult || 1.32);
+  const sprW = sprH * (rig.w / rig.h);
+  const hop = Math.abs(Math.sin(animPhase)) * (h * 0.075);
+  const tilt = Math.sin(animPhase) * 0.085;
   const ox = -sprW * 0.48;
-  const oy = -sprH + sprH * 0.04 - hop;
+  const oy = -sprH + sprH * 0.03 - hop;
 
   g.save();
   const px = ox + sprW * 0.48, py = oy + sprH * 0.85;
@@ -299,17 +310,17 @@ function drawCerdoClimaPuppet(g, w, h, scale, animPhase, opts, outlineOnly) {
   g.translate(-px, -py);
 
   if (outlineOnly) {
-    const o = CERDOCLIMA_RIG.fullW;
-    const pScaleX = sprW / CERDOCLIMA_RIG.w;
-    const pScaleY = sprH / CERDOCLIMA_RIG.h;
+    const o = rig.fullW;
+    const pScaleX = sprW / rig.w;
+    const pScaleY = sprH / rig.h;
     g.drawImage(o.canvas, ox - o.pad * pScaleX, oy - o.pad * pScaleY, o.canvas.width * pScaleX, o.canvas.height * pScaleY);
   } else {
-    g.drawImage(CERDOCLIMA_RIG.full, ox, oy, sprW, sprH);
+    g.drawImage(rig.full, ox, oy, sprW, sprH);
   }
   g.restore();
 
   if (!outlineOnly && opts.weapon) {
-    drawRealisticWeapon(g, opts.weapon, sprW * 0.06, -sprH * 0.34 - hop, h / 11.2, opts.muzzleFlash || 0);
+    drawRealisticWeapon(g, opts.weapon, sprW * (rig.gunX ?? 0.06), -sprH * (rig.gunY ?? 0.38) - hop, h / 11.2, opts.muzzleFlash || 0);
   }
   return true;
 }
@@ -342,8 +353,8 @@ function drawStickerBodyPass(g, charDef, w, h, scale, animPhase, opts, outlineOn
   if (charDef.id === "antonia" && ANTONIA_RIG.ready) {
     if (drawAntoniaFairy(g, w, h, scale, animPhase, opts, outlineOnly)) return;
   }
-  if (charDef.id === "cerdoclima" && CERDOCLIMA_RIG.ready) {
-    if (drawCerdoClimaPuppet(g, w, h, scale, animPhase, opts, outlineOnly)) return;
+  if (CUSTOM_SPRITES[charDef.id] && CUSTOM_SPRITES[charDef.id].ready) {
+    if (drawCustomSticker(CUSTOM_SPRITES[charDef.id], g, w, h, scale, animPhase, opts, outlineOnly)) return;
   }
 
   if (charDef.id === "tungtung") {

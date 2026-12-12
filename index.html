@@ -1298,11 +1298,12 @@
     gameCanvas.addEventListener("touchmove", (e) => { if (!gameRunning || gameOver) return; for (const t of e.changedTouches) if (t.identifier === lookTouchId) { e.preventDefault(); applyLookDelta((t.clientX - lastLookX) * 1.15, (t.clientY - lastLookY) * 1.15); lastLookX = t.clientX; lastLookY = t.clientY; } }, { passive: false });
     gameCanvas.addEventListener("touchend", (e) => { for (const t of e.changedTouches) if (t.identifier === lookTouchId) lookTouchId = null; });
 
-    function bindJoystick(zoneEl, knobEl, onMove, onStart, onEnd) {
-      let touchId = null, mouseActive = false;
+    function bindJoystick(zoneEl, knobEl, onMove, onStart, onEnd, relativeOrigin = false) {
+      let touchId = null, mouseActive = false, originX = 0, originY = 0;
       function updateFromPoint(px, py) {
         const rect = zoneEl.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+        const cx = relativeOrigin ? originX : (rect.left + rect.width / 2);
+        const cy = relativeOrigin ? originY : (rect.top + rect.height / 2);
         const maxR = rect.width * 0.38;
         let dx = px - cx, dy = py - cy, dist = Math.hypot(dx, dy);
         if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
@@ -1321,6 +1322,7 @@
         if (touchId !== null) return;
         const t = e.changedTouches[0];
         touchId = t.identifier;
+        originX = t.clientX; originY = t.clientY;
         zoneEl.classList.add("pressed");
         if (onStart) onStart();
         updateFromPoint(t.clientX, t.clientY);
@@ -1336,6 +1338,7 @@
       zoneEl.addEventListener("mousedown", (e) => {
         e.preventDefault(); e.stopPropagation(); sound.init();
         mouseActive = true;
+        originX = e.clientX; originY = e.clientY;
         zoneEl.classList.add("pressed");
         if (onStart) onStart();
         updateFromPoint(e.clientX, e.clientY);
@@ -1351,13 +1354,20 @@
       (nx, ny) => { input.moveX = nx; input.moveY = -ny; }
     );
 
-    // Right Single Fire-Aim Joystick (press to fire + drag to aim simultaneously)
+    // Right Single Fire-Aim Joystick: starts at touch origin (zero jump on press) with subtle micro-aim
+    function fineCurve(v) {
+      const dz = 0.18, av = Math.abs(v);
+      if (av <= dz) return 0;
+      const n = (av - dz) / (1 - dz);
+      return Math.sign(v) * Math.pow(n, 1.8);
+    }
     bindJoystick(
       document.getElementById("fireJoystickZone"),
       document.getElementById("fireJoystickKnob"),
-      (nx, ny) => { input.fireAimX = nx; input.fireAimY = ny; },
+      (nx, ny) => { input.fireAimX = fineCurve(nx); input.fireAimY = fineCurve(ny); },
       () => { input.firing = true; },
-      () => { input.firing = false; input.fireAimX = 0; input.fireAimY = 0; }
+      () => { input.firing = false; input.fireAimX = 0; input.fireAimY = 0; },
+      true
     );
 
     const btnAim = document.getElementById("btnAim"), btnMedkit = document.getElementById("btnMedkit");
@@ -1641,9 +1651,9 @@
     function updateSimulation(dt, cam) {
       if (bannerTimer > 0) { bannerTimer -= dt; if (bannerTimer <= 0) bannerTextEl.style.display = "none"; }
 
-      // Right-hand Fire-Aim joystick camera rotation (reduced 50% + 20% = 0.4x)
-      const lookX = input.aimX + input.fireAimX * 0.4;
-      const lookY = input.aimY + input.fireAimY * 0.4;
+      // Right-hand Fire-Aim joystick camera rotation (ultra-gentle micro-aim: 0.18x)
+      const lookX = input.aimX + input.fireAimX * 0.18;
+      const lookY = input.aimY + input.fireAimY * 0.18;
       if (Math.abs(lookX) > 0.04 || Math.abs(lookY) > 0.04) {
         const lookSpeed = player.aiming ? (getCurrentWeapon().sniper ? 0.95 : 1.75) : 2.7;
         player.yaw -= lookX * lookSpeed * dt;
