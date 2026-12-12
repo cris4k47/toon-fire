@@ -19,6 +19,7 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    input, textarea { user-select: text; -webkit-user-select: text; }
 
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
@@ -30,6 +31,74 @@
     #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
     #fxCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
 
+    /* ================= START SCREEN (ALIAS + MODE) ================= */
+    #startScreen {
+      position: fixed; inset: 0; z-index: 35;
+      display: flex; align-items: center; justify-content: center;
+      padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      background: linear-gradient(155deg, rgba(11, 18, 32, 0.88) 0%, rgba(18, 28, 44, 0.82) 55%, rgba(8, 13, 24, 0.94) 100%);
+      backdrop-filter: blur(4px); overflow-y: auto;
+    }
+    #startScreen.hidden { display: none; }
+    .start-card {
+      width: min(540px, 100%); background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(251, 191, 36, 0.35); border-radius: 22px; padding: 22px 20px;
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.6); display: flex; flex-direction: column; gap: 15px;
+    }
+    .start-brand { text-align: center; }
+    .start-brand h1 { margin: 0; font-size: clamp(28px, 6vw, 42px); font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 3px 0 #b45309, 0 10px 24px rgba(0, 0, 0, 0.5); }
+    .start-brand h1 span { color: var(--gold-bright); }
+    .start-brand p { margin: 4px 0 0; font-size: 12px; color: #cbd5e1; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
+
+    .alias-box { display: flex; flex-direction: column; gap: 6px; }
+    .alias-label { font-size: 12px; font-weight: 800; color: var(--gold-bright); letter-spacing: 0.6px; text-transform: uppercase; }
+    .alias-input {
+      width: 100%; background: rgba(10, 15, 26, 0.9); border: 2px solid rgba(255, 255, 255, 0.18);
+      color: #fff; border-radius: 12px; padding: 11px 14px; font-size: 15px; font-weight: 800; outline: none;
+    }
+    .alias-input:focus { border-color: var(--gold-bright); box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2); }
+
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .mode-grid { grid-template-columns: 1fr; } }
+    .mode-card {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.16); border-radius: 16px; padding: 14px 12px;
+      color: #fff; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 5px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .mode-card:hover { border-color: var(--gold-bright); transform: translateY(-2px); }
+    .mode-card:active { transform: scale(0.97); }
+    .mode-card.online { border-color: rgba(56, 189, 248, 0.45); background: linear-gradient(180deg, rgba(14, 52, 82, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%); }
+    .mode-card.online:hover { border-color: #38bdf8; }
+    .mode-icon { font-size: 26px; line-height: 1; }
+    .mode-title { font-size: 15px; font-weight: 900; letter-spacing: 0.4px; }
+    .mode-desc { font-size: 11.5px; color: #cbd5e1; line-height: 1.35; }
+    .mode-tag { align-self: flex-start; margin-top: 3px; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(251, 191, 36, 0.16); color: var(--gold-bright); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .mode-card.online .mode-tag { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.4); }
+
+    .room-row {
+      display: flex; align-items: center; gap: 8px; background: rgba(10, 15, 26, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 12px; padding: 8px 11px; font-size: 11.5px; color: #cbd5e1;
+    }
+    .room-row label { font-weight: 800; color: #7dd3fc; white-space: nowrap; }
+    .room-input {
+      flex: 1; min-width: 90px; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #fff; border-radius: 8px; padding: 5px 9px; font-size: 12.5px; font-weight: 900; text-transform: uppercase; outline: none;
+    }
+
+    .lobby-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .mode-pill {
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(251, 191, 36, 0.4); color: var(--gold-bright);
+      border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .mode-pill.online { border-color: rgba(56, 189, 248, 0.55); color: #7dd3fc; }
+    #onlineRosterBar {
+      display: none; width: 100%; max-width: 1040px; align-self: center;
+      background: rgba(14, 52, 82, 0.45); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px; padding: 6px 12px; font-size: 12px; font-weight: 700; color: #e0f2fe;
+    }
+    #onlineRosterBar.active { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
     /* ================= LOBBY ================= */
     #lobby {
       position: fixed; inset: 0; z-index: 30;
@@ -40,7 +109,7 @@
     }
     #lobby.hidden { display: none; }
 
-    .lobby-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .lobby-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .brand h1 { margin: 0; font-size: clamp(22px, 4.5vw, 36px); font-weight: 900; letter-spacing: 1.5px; color: #fff; text-shadow: 0 3px 0 #b45309, 0 8px 20px rgba(0, 0, 0, 0.5); }
     .brand h1 span { color: var(--gold-bright); }
     .brand-sub { font-size: 11px; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: #cbd5e1; margin-top: 2px; }
@@ -235,14 +304,60 @@
   <div id="sniperScope"></div>
   <div id="damageFlash"></div>
 
-  <!-- LOBBY -->
-  <div id="lobby">
+  <!-- START SCREEN: ALIAS + MODE SELECTION -->
+  <div id="startScreen">
+    <div class="start-card">
+      <div class="start-brand">
+        <h1>TOON <span>FIRE</span></h1>
+        <p>El Pueblo 3D • Battle Royale</p>
+      </div>
+
+      <div class="alias-box">
+        <label class="alias-label" for="aliasInput">👤 Tu Nombre o Alias</label>
+        <input id="aliasInput" class="alias-input" type="text" maxlength="16" placeholder="Ej: Antonia, BodoquePro..." autocomplete="nickname" />
+      </div>
+
+      <div class="mode-grid">
+        <button id="btnModeBots" class="mode-card" type="button">
+          <div class="mode-icon">🤖</div>
+          <div class="mode-title">Sala con Bots</div>
+          <div class="mode-desc">Compite solo contra 11 bots clásicos en El Pueblo con zona que se cierra.</div>
+          <span class="mode-tag">Partida Individual</span>
+        </button>
+
+        <button id="btnModeOnline" class="mode-card online" type="button">
+          <div class="mode-icon">🌐</div>
+          <div class="mode-title">Jugar en Línea</div>
+          <div class="mode-desc">Compite en tiempo real contra otras personas conectadas al mismo tiempo.</div>
+          <span class="mode-tag">Multijugador Real</span>
+        </button>
+      </div>
+
+      <div class="room-row">
+        <label for="roomCodeInput">🔑 Sala Online:</label>
+        <input id="roomCodeInput" class="room-input" type="text" maxlength="16" value="PUEBLO-1" placeholder="PUEBLO-1" />
+        <span style="font-size:10.5px;color:#94a3b8;">Misma sala = juegan juntos</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOBBY (CHARACTER SELECTION) -->
+  <div id="lobby" class="hidden">
     <div class="lobby-header">
       <div class="brand">
         <h1>TOON <span>FIRE</span></h1>
         <div class="brand-sub">El Pueblo 3D WebGL • 31 Minutos, Memes &amp; Animados</div>
       </div>
-      <button id="btnMuteLobby" class="icon-btn" type="button">🔊 Sonido: ON</button>
+      <div class="lobby-meta-row">
+        <div id="lobbyModeBadge" class="mode-pill">👤 Jugador • 🤖 Bots</div>
+        <button id="btnBackStart" class="icon-btn" type="button">← Modo / Alias</button>
+        <button id="btnMuteLobby" class="icon-btn" type="button">🔊 Sonido: ON</button>
+      </div>
+    </div>
+
+    <div id="onlineRosterBar">
+      <span id="onlineStatusText">🟡 Conectando a la sala...</span>
+      <span id="onlinePlayersList">👥 En sala: Tú</span>
     </div>
 
     <div class="lobby-center">
@@ -282,9 +397,9 @@
     <div class="minimap-wrap"><canvas id="minimapCanvas" width="140" height="140"></canvas></div>
     <div class="hud-top-right">
       <div class="stat-row">
-        <div class="stat-pill"><span class="lbl">Vivos</span> <span id="aliveCount">12</span></div>
+        <div class="stat-pill"><span id="aliveLbl" class="lbl">Vivos</span> <span id="aliveCount">12</span></div>
         <div class="stat-pill"><span class="lbl">Bajas</span> <span id="killCount">0</span></div>
-        <div class="stat-pill"><span class="lbl">Zona</span> <span id="stormTimer">30s</span></div>
+        <div class="stat-pill"><span id="stormLbl" class="lbl">Zona</span> <span id="stormTimer">30s</span></div>
         <button id="btnMuteHud" class="hud-btn-sm" type="button">🔊</button>
         <button id="btnExitLobby" class="hud-btn-sm" type="button">Menú</button>
       </div>
@@ -352,6 +467,7 @@
     import { createVillageTextures } from "./textures.js";
     import { buildElPuebloWorld } from "./world.js";
     import { CHARACTERS, WEAPONS, drawCartoonCharacter, drawRealisticWeapon } from "./stickers.js";
+    import { OnlineRoom } from "./net.js";
 
     const BOT_NAMES = ["BodoqueTV", "Guaripolo_31", "Huachimingo", "CerdoClima", "AngelinaPro", "TungTungSahur", "Cheemsito", "BlueyTactico", "PorkyPro", "CapyChill", "ElPepe_99"];
     const MAP_HALF = 96;
@@ -665,15 +781,281 @@
       }
     }
 
+    // =========================================================================
+    // 5B. START SCREEN (ALIAS + MODE) & REAL-TIME ONLINE MULTIPLAYER
+    // =========================================================================
+    const startScreenEl = document.getElementById("startScreen");
+    const aliasInputEl = document.getElementById("aliasInput");
+    const roomCodeInputEl = document.getElementById("roomCodeInput");
+    const lobbyModeBadgeEl = document.getElementById("lobbyModeBadge");
+    const onlineRosterBarEl = document.getElementById("onlineRosterBar");
+    const onlineStatusTextEl = document.getElementById("onlineStatusText");
+    const onlinePlayersListEl = document.getElementById("onlinePlayersList");
+    const btnPlayEl = document.getElementById("btnPlay");
+
+    const myPlayerId = "p_" + Math.random().toString(36).slice(2, 10);
+    let gameMode = "bots"; // "bots" | "online"
+    let playerAlias = (localStorage.getItem("toonfire_alias") || "").trim();
+    let onlineRoomCode = (localStorage.getItem("toonfire_room") || "PUEBLO-1").trim().toUpperCase() || "PUEBLO-1";
+    let netRoom = null, netSyncAccum = 0, lobbyHeartbeatTimer = null, netStatus = "idle";
+    const remotePlayers = new Map();
+
+    aliasInputEl.value = playerAlias;
+    roomCodeInputEl.value = onlineRoomCode;
+
+    function sanitizeAlias(raw) {
+      const clean = (raw || "").trim().replace(/\s+/g, " ").slice(0, 16);
+      return clean || ("Jugador_" + myPlayerId.slice(-3).toUpperCase());
+    }
+    function sanitizeRoom(raw) {
+      return (raw || "PUEBLO-1").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 16) || "PUEBLO-1";
+    }
+    function getCharById(cid) {
+      return CHARACTERS.find(c => c.id === cid) || CHARACTERS[0];
+    }
+
+    function updateOnlineRosterUI() {
+      const names = [playerAlias + " (Tú)"];
+      remotePlayers.forEach(rp => names.push(rp.name));
+      const total = names.length;
+      if (gameMode === "online") {
+        lobbyModeBadgeEl.classList.add("online");
+        lobbyModeBadgeEl.textContent = `👤 ${playerAlias} • 🌐 ${onlineRoomCode} (${total})`;
+        onlineRosterBarEl.classList.add("active");
+        onlineStatusTextEl.textContent = netStatus === "connected"
+          ? `🟢 Conectado a sala ${onlineRoomCode}`
+          : netStatus === "reconnecting"
+          ? `🟠 Reconectando sala ${onlineRoomCode}...`
+          : `🟡 Conectando a sala ${onlineRoomCode}...`;
+        onlinePlayersListEl.textContent = `👥 En sala (${total}): ${names.slice(0, 8).join(", ")}${total > 8 ? "..." : ""}`;
+      } else {
+        lobbyModeBadgeEl.classList.remove("online");
+        lobbyModeBadgeEl.textContent = `👤 ${playerAlias} • 🤖 Sala con Bots`;
+        onlineRosterBarEl.classList.remove("active");
+      }
+    }
+
+    function clearRemoteSprites() {
+      remotePlayers.forEach(rp => {
+        if (rp.visual && rp.visual.sprite) entityGroup.remove(rp.visual.sprite);
+        rp.visual = null;
+      });
+    }
+
+    function ensureRemoteVisual(rp) {
+      if (!rp.visual && gameRunning) {
+        rp.visual = createStickerSprite();
+      }
+    }
+
+    function disconnectOnlineRoom() {
+      if (lobbyHeartbeatTimer) { clearInterval(lobbyHeartbeatTimer); lobbyHeartbeatTimer = null; }
+      if (netRoom) {
+        try { netRoom.send({ t: "leave", name: playerAlias }); } catch (_) {}
+        netRoom.disconnect();
+        netRoom = null;
+      }
+      clearRemoteSprites();
+      remotePlayers.clear();
+      netStatus = "idle";
+      updateOnlineRosterUI();
+    }
+
+    function handleNetMessage(msg) {
+      if (!msg || !msg._from || msg._from === myPlayerId) return;
+      const pid = msg._from;
+      const now = performance.now();
+
+      if (msg.t === "leave") {
+        const rp = remotePlayers.get(pid);
+        if (rp) {
+          if (rp.visual && rp.visual.sprite) entityGroup.remove(rp.visual.sprite);
+          remotePlayers.delete(pid);
+          if (gameRunning) pushKillFeed(`⚪ ${rp.name} salió de la sala`);
+          updateOnlineRosterUI();
+          if (gameRunning) updateHudUI();
+        }
+        return;
+      }
+
+      if (msg.t === "presence") {
+        let rp = remotePlayers.get(pid);
+        if (!rp) {
+          rp = {
+            id: pid, name: msg.name || "Jugador", charId: msg.charId || "bodoque", charDef: getCharById(msg.charId),
+            x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0, yaw: 0, facing: 1, crouching: false, parachute: false,
+            animPhase: 0, weaponId: "M4A1", hp: 100, maxHp: 100, armor: 40, kills: 0,
+            alive: false, inMatch: !!msg.inMatch, muzzleFlash: 0, fireBlip: 0, lastSeen: now, visual: null
+          };
+          remotePlayers.set(pid, rp);
+        } else {
+          rp.name = msg.name || rp.name;
+          rp.charId = msg.charId || rp.charId;
+          rp.charDef = getCharById(rp.charId);
+          rp.inMatch = !!msg.inMatch;
+          rp.lastSeen = now;
+        }
+        updateOnlineRosterUI();
+        return;
+      }
+
+      if (msg.t === "state") {
+        let rp = remotePlayers.get(pid);
+        const isNewInMatch = !rp || !rp.inMatch;
+        if (!rp) {
+          rp = {
+            id: pid, name: msg.name || "Jugador", charId: msg.charId || "bodoque", charDef: getCharById(msg.charId),
+            x: msg.x, y: msg.y, z: msg.z, tx: msg.x, ty: msg.y, tz: msg.z, yaw: msg.yaw || 0, facing: msg.facing || 1,
+            crouching: !!msg.crouching, parachute: !!msg.parachute, animPhase: msg.animPhase || 0,
+            weaponId: msg.weaponId || "M4A1", hp: msg.hp ?? 100, maxHp: msg.maxHp ?? 100, armor: msg.armor ?? 0,
+            kills: msg.kills || 0, alive: msg.alive !== false, inMatch: true,
+            muzzleFlash: msg.muzzleFlash || 0, fireBlip: 0, lastSeen: now, visual: null
+          };
+          remotePlayers.set(pid, rp);
+        } else {
+          rp.name = msg.name || rp.name;
+          if (msg.charId && msg.charId !== rp.charId) { rp.charId = msg.charId; rp.charDef = getCharById(msg.charId); }
+          if (!rp.inMatch || Math.hypot(msg.x - rp.x, msg.z - rp.z) > 18) { rp.x = msg.x; rp.y = msg.y; rp.z = msg.z; }
+          rp.tx = msg.x; rp.ty = msg.y; rp.tz = msg.z;
+          rp.yaw = msg.yaw || 0; rp.facing = msg.facing || 1;
+          rp.crouching = !!msg.crouching; rp.parachute = !!msg.parachute;
+          rp.animPhase = msg.animPhase || 0; rp.weaponId = msg.weaponId || "M4A1";
+          rp.hp = msg.hp ?? rp.hp; rp.maxHp = msg.maxHp ?? rp.maxHp; rp.armor = msg.armor ?? rp.armor;
+          rp.kills = msg.kills || 0; rp.alive = msg.alive !== false; rp.inMatch = true;
+          if (msg.muzzleFlash > 0) rp.muzzleFlash = Math.max(rp.muzzleFlash, msg.muzzleFlash);
+          rp.lastSeen = now;
+        }
+        if (gameRunning) {
+          ensureRemoteVisual(rp);
+          if (rp.visual && rp.visual.sprite) rp.visual.sprite.visible = rp.alive;
+          if (isNewInMatch) {
+            pushKillFeed(`🟢 ${rp.name} entró a El Pueblo`);
+            showBanner(`🟢 ¡${rp.name.toUpperCase()} SE UNIÓ A LA PARTIDA!`, 2.2);
+          }
+          updateHudUI();
+        }
+        updateOnlineRosterUI();
+        return;
+      }
+
+      if (msg.t === "shot" && gameRunning) {
+        const rp = remotePlayers.get(pid);
+        if (rp) { rp.muzzleFlash = 0.08; rp.fireBlip = 1.2; rp.lastSeen = now; }
+        spawnTracer(msg.gx, msg.gy, msg.gz, msg.ex, msg.ey, msg.ez, 0xfca5a5);
+        if (player && WEAPONS[msg.weaponId]) {
+          const dist = Math.hypot(msg.gx - player.x, msg.gz - player.z);
+          if (dist < 52) sound.playShot(WEAPONS[msg.weaponId], Math.max(0.04, 0.18 * (1 - dist / 55)));
+        }
+        return;
+      }
+
+      if (msg.t === "hit" && gameRunning && player && player.alive && msg.toId === myPlayerId) {
+        damagePlayer(msg.dmg, msg.fromName || "Jugador", msg.weaponName || "Arma", pid);
+        return;
+      }
+
+      if (msg.t === "kill" && gameRunning) {
+        pushKillFeed(`${msg.killerName} [${msg.weaponName}] ✕ ${msg.victimName}`);
+        const victim = remotePlayers.get(msg.victimId);
+        if (victim) {
+          victim.alive = false;
+          if (victim.visual && victim.visual.sprite) victim.visual.sprite.visible = false;
+          spawnImpactSparks(victim.x, victim.y + 1.1, victim.z, 0xf59e0b, 12);
+        }
+        if (msg.killerId === myPlayerId && player) {
+          player.kills++;
+          sound.playVictory();
+          showBanner(`🔥 ¡ELIMINASTE A ${String(msg.victimName || "").toUpperCase()}!`, 2.4);
+          updateHudUI();
+        }
+      }
+    }
+
+    function connectOnlineRoom() {
+      disconnectOnlineRoom();
+      netStatus = "connecting";
+      netRoom = new OnlineRoom({
+        roomCode: onlineRoomCode,
+        playerId: myPlayerId,
+        onMessage: handleNetMessage,
+        onStatus: (st) => {
+          netStatus = st;
+          updateOnlineRosterUI();
+        }
+      });
+      netRoom.connect();
+      const sendLobbyPresence = () => {
+        if (!netRoom || gameRunning) return;
+        netRoom.send({ t: "presence", name: playerAlias, charId: CHARACTERS[selectedCharIdx].id, inMatch: false });
+        // Prune stale lobby peers
+        const now = performance.now();
+        let changed = false;
+        remotePlayers.forEach((rp, pid) => {
+          if (now - rp.lastSeen > 7500) {
+            if (rp.visual && rp.visual.sprite) entityGroup.remove(rp.visual.sprite);
+            remotePlayers.delete(pid); changed = true;
+          }
+        });
+        if (changed) updateOnlineRosterUI();
+      };
+      setTimeout(sendLobbyPresence, 300);
+      lobbyHeartbeatTimer = setInterval(sendLobbyPresence, 1800);
+      updateOnlineRosterUI();
+    }
+
+    function enterMode(mode) {
+      sound.init();
+      playerAlias = sanitizeAlias(aliasInputEl.value);
+      aliasInputEl.value = playerAlias;
+      localStorage.setItem("toonfire_alias", playerAlias);
+      onlineRoomCode = sanitizeRoom(roomCodeInputEl.value);
+      roomCodeInputEl.value = onlineRoomCode;
+      localStorage.setItem("toonfire_room", onlineRoomCode);
+
+      gameMode = mode;
+      startScreenEl.classList.add("hidden");
+      lobbyEl.classList.remove("hidden");
+      btnPlayEl.textContent = mode === "online" ? "¡Entrar a la Sala Online!" : "¡Caer en El Pueblo!";
+      if (mode === "online") connectOnlineRoom();
+      else disconnectOnlineRoom();
+      updateOnlineRosterUI();
+    }
+
+    function goToStartScreen() {
+      disconnectOnlineRoom();
+      gameRunning = false;
+      hudEl.classList.remove("active");
+      endModalEl.classList.remove("active");
+      sniperScopeEl.classList.remove("active");
+      lobbyEl.classList.add("hidden");
+      startScreenEl.classList.remove("hidden");
+    }
+
+    document.getElementById("btnModeBots").addEventListener("click", () => enterMode("bots"));
+    document.getElementById("btnModeOnline").addEventListener("click", () => enterMode("online"));
+    document.getElementById("btnBackStart").addEventListener("click", goToStartScreen);
+    window.addEventListener("beforeunload", () => { if (netRoom) { try { netRoom.send({ t: "leave", name: playerAlias }); } catch (_) {} } });
+
     function startMatch() {
       sound.init();
       clearDynamicEntities();
+      clearRemoteSprites();
 
       const c = CHARACTERS[selectedCharIdx];
       const maxHp = 100 + (c.hpBonus || 0);
+      let spawnX = -14, spawnZ = -32, spawnYaw = 0.48;
+      if (gameMode === "online") {
+        let tries = 0;
+        do {
+          const ang = Math.random() * Math.PI * 2, r = 14 + Math.random() * 34;
+          spawnX = Math.cos(ang) * r; spawnZ = Math.sin(ang) * r; tries++;
+        } while (collidesAnyBox(spawnX, spawnZ, 2.2) && tries < 25);
+        spawnYaw = Math.atan2(-spawnX, -spawnZ);
+      }
+
       player = {
-        name: "Tú (" + c.name + ")", charDef: c,
-        x: -14, y: 42, z: -32, vy: 0, yaw: 0.48, pitch: -0.14,
+        name: playerAlias || c.name, charDef: c,
+        x: spawnX, y: 42, z: spawnZ, vy: 0, yaw: spawnYaw, pitch: -0.14,
         hp: maxHp, maxHp, armor: 40 + (c.armorBonus || 0), maxArmor: 100, medkits: 1 + (c.medkitBonus || 0),
         weapons: [createWeaponState("M4A1"), createWeaponState("M1887")], activeSlot: 0,
         fireCooldown: 0, reloadTimer: 0, medkitTimer: 0, muzzleFlash: 0,
@@ -684,19 +1066,29 @@
 
       bots = [];
       const weaponKeys = ["M4A1", "MP40", "M1887", "AWM"];
-      for (let i = 0; i < 11; i++) {
-        let bx, bz, tries = 0;
-        do { const ang = (i / 11) * Math.PI * 2 + (Math.random() - 0.5) * 0.4, r = 22 + Math.random() * 62; bx = Math.cos(ang) * r; bz = Math.sin(ang) * r; tries++; } while (collidesAnyBox(bx, bz, 2.2) && tries < 20);
-        const bot = {
-          id: i, name: BOT_NAMES[i % BOT_NAMES.length], charDef: CHARACTERS[(selectedCharIdx + 1 + i) % CHARACTERS.length],
-          x: bx, y: 34 + Math.random() * 14, z: bz, vy: 0, yaw: Math.random() * Math.PI * 2,
-          hp: 90, maxHp: 90, weaponId: weaponKeys[i % weaponKeys.length],
-          fireCooldown: 0.8 + Math.random() * 1.2, muzzleFlash: 0, parachute: true,
-          animPhase: Math.random() * 6, alive: true, strafeDir: Math.random() < 0.5 ? -1 : 1,
-          aiTimer: 1 + Math.random() * 2, goalX: bx, goalZ: bz, fireBlip: 0,
-          visual: createStickerSprite()
-        };
-        bots.push(bot);
+      if (gameMode === "bots") {
+        for (let i = 0; i < 11; i++) {
+          let bx, bz, tries = 0;
+          do { const ang = (i / 11) * Math.PI * 2 + (Math.random() - 0.5) * 0.4, r = 22 + Math.random() * 62; bx = Math.cos(ang) * r; bz = Math.sin(ang) * r; tries++; } while (collidesAnyBox(bx, bz, 2.2) && tries < 20);
+          const bot = {
+            id: i, name: BOT_NAMES[i % BOT_NAMES.length], charDef: CHARACTERS[(selectedCharIdx + 1 + i) % CHARACTERS.length],
+            x: bx, y: 34 + Math.random() * 14, z: bz, vy: 0, yaw: Math.random() * Math.PI * 2,
+            hp: 90, maxHp: 90, weaponId: weaponKeys[i % weaponKeys.length],
+            fireCooldown: 0.8 + Math.random() * 1.2, muzzleFlash: 0, parachute: true,
+            animPhase: Math.random() * 6, alive: true, strafeDir: Math.random() < 0.5 ? -1 : 1,
+            aiTimer: 1 + Math.random() * 2, goalX: bx, goalZ: bz, fireBlip: 0,
+            visual: createStickerSprite()
+          };
+          bots.push(bot);
+        }
+      } else {
+        // Re-create sprites for already-connected remote players in this room
+        remotePlayers.forEach(rp => {
+          if (rp.inMatch) {
+            rp.visual = createStickerSprite();
+            rp.visual.sprite.visible = rp.alive;
+          }
+        });
       }
 
       // Scatter 26 Loot Pickups
@@ -712,11 +1104,20 @@
       }
 
       storm = { cx: (Math.random() - 0.5) * 20, cz: (Math.random() - 0.5) * 20, radius: 105, targetRadius: 62, phase: 1, timer: 24, shrinking: false };
+      stormMesh.visible = gameMode === "bots";
+      stormWarningEl.style.display = "none";
       killFeedEl.innerHTML = "";
-      lobbyEl.classList.add("hidden"); endModalEl.classList.remove("active"); hudEl.classList.add("active"); sniperScopeEl.classList.remove("active");
-      gameRunning = true; gameOver = false;
+      lobbyEl.classList.add("hidden"); startScreenEl.classList.add("hidden"); endModalEl.classList.remove("active"); hudEl.classList.add("active"); sniperScopeEl.classList.remove("active");
+      gameRunning = true; gameOver = false; netSyncAccum = 0;
       updateWeaponSlotsUI(); updateHudUI();
-      showBanner("🪂 ¡CAYENDO SOBRE EL PUEBLO! DIRIGE TU PARACAÍDAS", 3.5);
+      if (gameMode === "online") {
+        const others = Array.from(remotePlayers.values()).filter(r => r.inMatch).length;
+        showBanner(others > 0
+          ? `🌐 SALA ${onlineRoomCode} • ¡${others + 1} JUGADORES EN EL PUEBLO!`
+          : `🌐 SALA ${onlineRoomCode} LISTA • ESPERANDO OTROS JUGADORES`, 4.0);
+      } else {
+        showBanner("🪂 ¡CAYENDO SOBRE EL PUEBLO! DIRIGE TU PARACAÍDAS", 3.5);
+      }
     }
 
     // =========================================================================
@@ -838,7 +1239,14 @@
     function syncMuteButtons() { const m = sound.muted; document.getElementById("btnMuteLobby").textContent = m ? "🔇 Sonido: OFF" : "🔊 Sonido: ON"; document.getElementById("btnMuteHud").textContent = m ? "🔇" : "🔊"; }
     document.getElementById("btnMuteLobby").addEventListener("click", () => { sound.toggleMute(); syncMuteButtons(); });
     document.getElementById("btnMuteHud").addEventListener("click", () => { sound.toggleMute(); syncMuteButtons(); });
-    function returnToLobby() { gameRunning = false; input.firing = false; input.aimX = input.aimY = input.fireAimX = input.fireAimY = 0; hudEl.classList.remove("active"); endModalEl.classList.remove("active"); sniperScopeEl.classList.remove("active"); lobbyEl.classList.remove("hidden"); }
+    function returnToLobby() {
+      gameRunning = false; input.firing = false; input.aimX = input.aimY = input.fireAimX = input.fireAimY = 0;
+      if (gameMode === "online" && netRoom) {
+        netRoom.send({ t: "presence", name: playerAlias, charId: CHARACTERS[selectedCharIdx].id, inMatch: false });
+      }
+      hudEl.classList.remove("active"); endModalEl.classList.remove("active"); sniperScopeEl.classList.remove("active"); lobbyEl.classList.remove("hidden");
+      updateOnlineRosterUI();
+    }
 
     // =========================================================================
     // 7. COMBAT & HUD
@@ -875,9 +1283,20 @@
 
     function updateHudUI() {
       if (!player) return;
-      document.getElementById("aliveCount").textContent = bots.filter(b => b.alive).length + (player.alive ? 1 : 0);
+      if (gameMode === "online") {
+        let onlineAlive = player.alive ? 1 : 0;
+        remotePlayers.forEach(rp => { if (rp.inMatch && rp.alive) onlineAlive++; });
+        document.getElementById("aliveLbl").textContent = "Online";
+        document.getElementById("aliveCount").textContent = onlineAlive;
+        document.getElementById("stormLbl").textContent = "Sala";
+        document.getElementById("stormTimer").textContent = onlineRoomCode;
+      } else {
+        document.getElementById("aliveLbl").textContent = "Vivos";
+        document.getElementById("aliveCount").textContent = bots.filter(b => b.alive).length + (player.alive ? 1 : 0);
+        document.getElementById("stormLbl").textContent = "Zona";
+        document.getElementById("stormTimer").textContent = storm.shrinking ? "CERRANDO" : Math.ceil(storm.timer) + "s";
+      }
       document.getElementById("killCount").textContent = player.kills;
-      document.getElementById("stormTimer").textContent = storm.shrinking ? "CERRANDO" : Math.ceil(storm.timer) + "s";
       const hpPct = Math.max(0, (player.hp / player.maxHp) * 100), hpFill = document.getElementById("hpFill");
       hpFill.style.width = hpPct + "%"; hpFill.classList.toggle("low", hpPct < 30);
       document.getElementById("hpText").textContent = `❤️ ${Math.ceil(player.hp)}/${player.maxHp}`;
@@ -901,6 +1320,7 @@
       const dmgMult = player.charDef.dmgMult || 1.0;
       const gunX = player.x + camBasis.rx * 0.28, gunY = player.y + (player.crouching ? 0.88 : 1.24), gunZ = player.z + camBasis.rz * 0.28;
 
+      let sentShotTracer = false;
       for (let p = 0; p < w.pellets; p++) {
         const sx = (Math.random() - 0.5) * spreadBase, sy = (Math.random() - 0.5) * spreadBase;
         let rdx = camBasis.fx + camBasis.rx * sx + camBasis.ux * sy, rdy = camBasis.fy + camBasis.uy * sy, rdz = camBasis.fz + camBasis.rz * sx + camBasis.uz * sy;
@@ -915,7 +1335,7 @@
 
         // STRICT obstacle check from gun barrel
         const wallDist = raycastObstacles(gunX, gunY, gunZ, bdx, bdy, bdz, Math.min(w.range, bLen + 0.5), 0.08);
-        let hitDist = wallDist, hitBot = null, isHead = false;
+        let hitDist = wallDist, hitBot = null, hitRemote = null, isHead = false;
         for (let i = 0; i < bots.length; i++) {
           const b = bots[i]; if (!b.alive) continue;
           const bx = b.x - gunX, by = (b.y + 1.0) - gunY, bz = b.z - gunZ;
@@ -923,12 +1343,28 @@
           if (proj < 0.3 || proj >= hitDist - 0.05) continue;
           const px = gunX + bdx * proj, py = gunY + bdy * proj, pz = gunZ + bdz * proj;
           if (Math.hypot(px - b.x, pz - b.z) < 0.8 && py >= b.y - 0.1 && py <= b.y + 2.05) {
-            hitDist = proj; hitBot = b; isHead = py >= b.y + 1.35;
+            hitDist = proj; hitBot = b; hitRemote = null; isHead = py >= b.y + 1.35;
           }
+        }
+        if (gameMode === "online") {
+          remotePlayers.forEach(rp => {
+            if (!rp.inMatch || !rp.alive) return;
+            const bx = rp.x - gunX, by = (rp.y + 1.0) - gunY, bz = rp.z - gunZ;
+            const proj = bx * bdx + by * bdy + bz * bdz;
+            if (proj < 0.3 || proj >= hitDist - 0.05) return;
+            const px = gunX + bdx * proj, py = gunY + bdy * proj, pz = gunZ + bdz * proj;
+            if (Math.hypot(px - rp.x, pz - rp.z) < 0.85 && py >= rp.y - 0.1 && py <= rp.y + 2.05) {
+              hitDist = proj; hitRemote = rp; hitBot = null; isHead = py >= rp.y + 1.35;
+            }
+          });
         }
 
         const endX = gunX + bdx * hitDist, endY = gunY + bdy * hitDist, endZ = gunZ + bdz * hitDist;
         spawnTracer(gunX, gunY, gunZ, endX, endY, endZ, 0xfef08a);
+        if (gameMode === "online" && netRoom && !sentShotTracer) {
+          sentShotTracer = true;
+          netRoom.send({ t: "shot", gx: gunX, gy: gunY, gz: gunZ, ex: endX, ey: endY, ez: endZ, weaponId: w.id });
+        }
 
         if (hitBot) {
           const dmg = Math.round(w.damage * dmgMult * (isHead ? w.headMult : 1.0));
@@ -936,6 +1372,12 @@
           floatTexts.push({ x: hitBot.x, y: hitBot.y + 2.3, z: hitBot.z, text: isHead ? `💥 HEADSHOT ${dmg}` : `${dmg}`, color: isHead ? "#ef4444" : "#fef08a", life: 0.8 });
           spawnImpactSparks(endX, endY, endZ, isHead ? 0xef4444 : 0xfbbf24, 5);
           if (hitBot.hp <= 0 && hitBot.alive) killBot(hitBot, player.name, w.name, true);
+        } else if (hitRemote) {
+          const dmg = Math.round(w.damage * dmgMult * (isHead ? w.headMult : 1.0));
+          player.damageDealt += dmg; sound.playHit(isHead);
+          floatTexts.push({ x: hitRemote.x, y: hitRemote.y + 2.3, z: hitRemote.z, text: isHead ? `💥 HEADSHOT ${dmg}` : `${dmg}`, color: isHead ? "#ef4444" : "#fef08a", life: 0.8 });
+          spawnImpactSparks(endX, endY, endZ, isHead ? 0xef4444 : 0xfbbf24, 5);
+          if (netRoom) netRoom.send({ t: "hit", fromName: player.name, toId: hitRemote.id, dmg, weaponName: w.name, isHead });
         } else if (hitDist < w.range) {
           spawnImpactSparks(endX, endY, endZ, 0xe2e8f0, 4);
         }
@@ -957,23 +1399,38 @@
       updateHudUI();
     }
 
-    function damagePlayer(amount, sourceName, weaponName) {
+    function damagePlayer(amount, sourceName, weaponName, sourceId = null) {
       if (!player.alive || gameOver) return;
       if (sourceName === "Zona" && player.charDef.stormResist) amount *= player.charDef.stormResist;
       if (player.armor > 0 && sourceName !== "Zona") { const absorbed = Math.min(player.armor, amount * 0.45); player.armor -= absorbed; amount -= absorbed; }
       player.hp -= amount;
       damageFlashEl.classList.add("hit"); setTimeout(() => damageFlashEl.classList.remove("hit"), 120);
-      if (player.hp <= 0) { player.hp = 0; player.alive = false; pushKillFeed(`${sourceName} [${weaponName}] ✕ Tú`); finishMatch(false); }
+      if (player.hp <= 0) {
+        player.hp = 0; player.alive = false;
+        pushKillFeed(`${sourceName} [${weaponName}] ✕ ${player.name}`);
+        if (gameMode === "online" && netRoom) {
+          netRoom.send({ t: "kill", victimId: myPlayerId, victimName: player.name, killerId: sourceId || "", killerName: sourceName, weaponName });
+        }
+        finishMatch(false, sourceName, weaponName);
+      }
       updateHudUI();
     }
 
-    function finishMatch(victory) {
+    function finishMatch(victory, killerName = "", killerWeapon = "") {
       gameOver = true; input.firing = false; input.aimX = input.aimY = input.fireAimX = input.fireAimY = 0; sniperScopeEl.classList.remove("active");
-      const rank = victory ? 1 : bots.filter(b => b.alive).length + 1;
-      const titleEl = document.getElementById("endTitle"), subEl = document.getElementById("endSub");
-      if (victory) { titleEl.textContent = "¡BOOYAH!"; titleEl.classList.remove("defeat"); subEl.textContent = "¡Dominaste El Pueblo con " + player.charDef.name + "!"; sound.playVictory(); }
-      else { titleEl.textContent = "ELIMINADO"; titleEl.classList.add("defeat"); subEl.textContent = "Quedaste en el puesto #" + rank + " de 12."; }
-      document.getElementById("statRank").textContent = "#" + rank;
+      const titleEl = document.getElementById("endTitle"), subEl = document.getElementById("endSub"), playAgainEl = document.getElementById("btnPlayAgain");
+      if (gameMode === "online") {
+        titleEl.textContent = "ELIMINADO"; titleEl.classList.add("defeat");
+        subEl.textContent = killerName ? `Te eliminó ${killerName} con ${killerWeapon}.` : "Caíste en la sala online.";
+        document.getElementById("statRank").textContent = onlineRoomCode;
+        playAgainEl.textContent = "🪂 Volver a caer";
+      } else {
+        const rank = victory ? 1 : bots.filter(b => b.alive).length + 1;
+        if (victory) { titleEl.textContent = "¡BOOYAH!"; titleEl.classList.remove("defeat"); subEl.textContent = `¡${player.name} dominó El Pueblo con ${player.charDef.name}!`; sound.playVictory(); }
+        else { titleEl.textContent = "ELIMINADO"; titleEl.classList.add("defeat"); subEl.textContent = `${player.name}, quedaste en el puesto #${rank} de 12.`; }
+        document.getElementById("statRank").textContent = "#" + rank;
+        playAgainEl.textContent = "Jugar de nuevo";
+      }
       document.getElementById("statKills").textContent = player.kills;
       document.getElementById("statDmg").textContent = player.damageDealt;
       endModalEl.classList.add("active");
@@ -1091,18 +1548,69 @@
         }
       }
 
-      // Storm Zone
-      if (!storm.shrinking) { storm.timer -= dt; if (storm.timer <= 0) { storm.shrinking = true; showBanner(`⚡ ¡LA ZONA SEGURA SE CIERRA (FASE ${storm.phase})!`, 3.0); } }
-      else { storm.radius -= 3.0 * dt; if (storm.radius <= storm.targetRadius) { storm.radius = storm.targetRadius; storm.shrinking = false; storm.phase++; storm.timer = 20; storm.targetRadius = Math.max(10, storm.targetRadius * 0.52); } }
-      stormMesh.position.set(storm.cx, 22, storm.cz);
-      stormMesh.scale.set(storm.radius, 1, storm.radius);
+      // Storm Zone (Bots mode)
+      if (gameMode === "bots") {
+        if (!storm.shrinking) { storm.timer -= dt; if (storm.timer <= 0) { storm.shrinking = true; showBanner(`⚡ ¡LA ZONA SEGURA SE CIERRA (FASE ${storm.phase})!`, 3.0); } }
+        else { storm.radius -= 3.0 * dt; if (storm.radius <= storm.targetRadius) { storm.radius = storm.targetRadius; storm.shrinking = false; storm.phase++; storm.timer = 20; storm.targetRadius = Math.max(10, storm.targetRadius * 0.52); } }
+        stormMesh.position.set(storm.cx, 22, storm.cz);
+        stormMesh.scale.set(storm.radius, 1, storm.radius);
 
-      const outsideStorm = !player.parachute && Math.hypot(player.x - storm.cx, player.z - storm.cz) > storm.radius;
-      stormWarningEl.style.display = outsideStorm ? "block" : "none";
-      if (outsideStorm) damagePlayer(5.5 * dt, "Zona", "Tormenta");
+        const outsideStorm = !player.parachute && Math.hypot(player.x - storm.cx, player.z - storm.cz) > storm.radius;
+        stormWarningEl.style.display = outsideStorm ? "block" : "none";
+        if (outsideStorm) damagePlayer(5.5 * dt, "Zona", "Tormenta");
+      } else {
+        stormWarningEl.style.display = "none";
+      }
+
+      // Online Multiplayer Sync (15 Hz state broadcast + smooth remote player interpolation)
+      frameIdx++;
+      if (gameMode === "online" && netRoom) {
+        netSyncAccum += dt;
+        if (netSyncAccum >= 0.066) {
+          netSyncAccum = 0;
+          netRoom.send({
+            t: "state", name: player.name, charId: player.charDef.id,
+            x: +player.x.toFixed(2), y: +player.y.toFixed(2), z: +player.z.toFixed(2),
+            yaw: +player.yaw.toFixed(3), facing: player.facing, crouching: player.crouching,
+            parachute: player.parachute, animPhase: +player.animPhase.toFixed(2),
+            weaponId: getCurrentWeaponState().id, hp: Math.ceil(player.hp), maxHp: player.maxHp,
+            armor: Math.ceil(player.armor), kills: player.kills, alive: player.alive,
+            muzzleFlash: player.muzzleFlash > 0 ? 0.08 : 0
+          });
+        }
+        const nowMs = performance.now();
+        const lerpAlpha = Math.min(1, dt * 14);
+        remotePlayers.forEach((rp, pid) => {
+          if (nowMs - rp.lastSeen > 6500) {
+            if (rp.visual && rp.visual.sprite) entityGroup.remove(rp.visual.sprite);
+            remotePlayers.delete(pid);
+            pushKillFeed(`⚪ ${rp.name} salió de la sala`);
+            updateOnlineRosterUI();
+            return;
+          }
+          if (!rp.inMatch) return;
+          ensureRemoteVisual(rp);
+          if (rp.muzzleFlash > 0) rp.muzzleFlash -= dt;
+          if (rp.fireBlip > 0) rp.fireBlip -= dt;
+          rp.x += (rp.tx - rp.x) * lerpAlpha;
+          rp.y += (rp.ty - rp.y) * lerpAlpha;
+          rp.z += (rp.tz - rp.z) * lerpAlpha;
+          if (rp.visual && rp.visual.sprite) {
+            rp.visual.sprite.visible = rp.alive;
+            if (rp.alive) {
+              const rpFacing = (Math.sin(rp.yaw) * cam.rx + Math.cos(rp.yaw) * cam.rz) >= 0 ? 1 : -1;
+              updateStickerSprite(rp, false, {
+                weapon: rp.parachute ? null : (WEAPONS[rp.weaponId] || WEAPONS.M4A1),
+                muzzleFlash: rp.muzzleFlash, parachute: rp.parachute, inAir: rp.y > 0.2,
+                crouching: rp.crouching, showBackpack: true, facing: rpFacing,
+                showHud: true, hpPct: rp.hp / (rp.maxHp || 100), label: rp.name
+              });
+            }
+          }
+        });
+      }
 
       // Bots AI + Vinyl Sticker Updates
-      frameIdx++;
       for (let i = 0; i < bots.length; i++) {
         const b = bots[i]; if (!b.alive) continue;
         if (b.muzzleFlash > 0) b.muzzleFlash -= dt;
@@ -1189,6 +1697,16 @@
           if (Math.hypot(px - b.x, pz - b.z) < 0.85 && py >= b.y && py <= b.y + 2.05) { hovering = true; break; }
         }
       }
+      if (!hovering && gameMode === "online") {
+        remotePlayers.forEach(rp => {
+          if (hovering || !rp.inMatch || !rp.alive) return;
+          const bx = rp.x - cam.x, by = (rp.y + 1.0) - cam.y, bz = rp.z - cam.z, proj = bx * cam.fx + by * cam.fy + bz * cam.fz;
+          if (proj > 2 && proj < camWall - 0.05) {
+            const px = cam.x + cam.fx * proj, py = cam.y + cam.fy * proj, pz = cam.z + cam.fz * proj;
+            if (Math.hypot(px - rp.x, pz - rp.z) < 0.85 && py >= rp.y && py <= rp.y + 2.05) hovering = true;
+          }
+        });
+      }
       crosshairEl.classList.toggle("on-target", hovering);
       updateHudUI();
     }
@@ -1227,12 +1745,21 @@
           mCtx.fillRect(mx - mw / 2, mz - md / 2, mw, md);
         }
       }
-      mCtx.strokeStyle = "#38bdf8"; mCtx.lineWidth = 2; mCtx.beginPath(); mCtx.arc(toMap(storm.cx), toMap(-storm.cz), (storm.radius / (MAP_HALF * 2)) * S, 0, Math.PI * 2); mCtx.stroke();
+      if (gameMode === "bots") {
+        mCtx.strokeStyle = "#38bdf8"; mCtx.lineWidth = 2; mCtx.beginPath(); mCtx.arc(toMap(storm.cx), toMap(-storm.cz), (storm.radius / (MAP_HALF * 2)) * S, 0, Math.PI * 2); mCtx.stroke();
+      }
       for (let i = 0; i < bots.length; i++) {
         const b = bots[i]; if (!b.alive) continue;
         if (b.fireBlip > 0 || Math.hypot(b.x - player.x, b.z - player.z) < 28) { mCtx.fillStyle = "#ef4444"; mCtx.beginPath(); mCtx.arc(toMap(b.x), toMap(-b.z), 3, 0, Math.PI * 2); mCtx.fill(); }
       }
-      mCtx.save(); mCtx.translate(toMap(player.x), toMap(-player.z)); mCtx.rotate(player.yaw);
+      if (gameMode === "online") {
+        remotePlayers.forEach(rp => {
+          if (!rp.inMatch || !rp.alive) return;
+          mCtx.fillStyle = "#ef4444"; mCtx.strokeStyle = "#fff"; mCtx.lineWidth = 1.2;
+          mCtx.beginPath(); mCtx.arc(toMap(rp.x), toMap(-rp.z), 3.6, 0, Math.PI * 2); mCtx.fill(); mCtx.stroke();
+        });
+      }
+      mCtx.save(); mCtx.translate(toMap(player.x), toMap(-player.z)); mCtx.rotate(-player.yaw);
       mCtx.fillStyle = "#fbbf24"; mCtx.beginPath(); mCtx.moveTo(0, -6); mCtx.lineTo(4.5, 4.5); mCtx.lineTo(-4.5, 4.5); mCtx.closePath(); mCtx.fill(); mCtx.restore();
     }
 
