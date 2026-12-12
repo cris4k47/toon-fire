@@ -773,7 +773,7 @@
 
     function applyLookDelta(dx, dy) {
       const sens = player.aiming ? (getCurrentWeapon().sniper ? 0.0018 : 0.0032) : 0.0052;
-      player.yaw += dx * sens;
+      player.yaw -= dx * sens;
       player.pitch = Math.max(-0.62, Math.min(0.52, player.pitch - dy * sens));
     }
 
@@ -1017,7 +1017,7 @@
 
       const cosP = Math.cos(player.pitch), sinP = Math.sin(player.pitch), sinY = Math.sin(player.yaw), cosY = Math.cos(player.yaw);
       const fx = sinY * cosP, fy = sinP, fz = cosY * cosP;
-      const rx = cosY, ry = 0, rz = -sinY;
+      const rx = -cosY, ry = 0, rz = sinY;
       const ux = -sinY * sinP, uy = cosP, uz = -cosY * sinP;
 
       const anchorX = player.x + rx * shoulder, anchorY = player.y + height, anchorZ = player.z + rz * shoulder;
@@ -1038,7 +1038,7 @@
       const lookY = input.aimY + input.fireAimY;
       if (Math.abs(lookX) > 0.05 || Math.abs(lookY) > 0.05) {
         const lookSpeed = player.aiming ? (getCurrentWeapon().sniper ? 0.95 : 1.75) : 2.7;
-        player.yaw += lookX * lookSpeed * dt;
+        player.yaw -= lookX * lookSpeed * dt;
         player.pitch = Math.max(-0.62, Math.min(0.52, player.pitch - lookY * (lookSpeed * 0.72) * dt));
       }
 
@@ -1055,8 +1055,8 @@
 
       const sinY = Math.sin(player.yaw), cosY = Math.cos(player.yaw);
       const baseSpeed = (player.parachute ? 13.5 : player.crouching ? 4.6 : player.aiming ? 5.2 : 9.2) * (player.charDef.speedMult || 1.0);
-      player.x += (sinY * my + cosY * mx) * baseSpeed * dt;
-      player.z += (cosY * my - sinY * mx) * baseSpeed * dt;
+      player.x += (sinY * my - cosY * mx) * baseSpeed * dt;
+      player.z += (cosY * my + sinY * mx) * baseSpeed * dt;
       if (mLen > 0.1 && !player.parachute) player.animPhase += dt * (player.crouching ? 7 : 12);
 
       if (player.parachute) {
