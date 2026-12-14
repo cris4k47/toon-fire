@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="description" content="ANTO FIRE: Battle Royale 3D WebGL en El Pueblo con 13 personajes estilo sticker (31 Minutos, Tinquerbel, memes y animados) y multijugador en línea." />
+  <meta name="description" content="ANTO FIRE: Battle Royale 3D WebGL en El Pueblo con 15 personajes estilo sticker (31 Minutos, Tinquerbel, Pokémon, memes y animados) y multijugador en línea." />
   <meta name="theme-color" content="#0f172a" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f172a'/><text x='32' y='44' font-size='36' text-anchor='middle'>🔥</text></svg>" />
   <title>ANTO FIRE — El Pueblo 3D</title>
@@ -57,6 +57,63 @@
       color: #fff; border-radius: 12px; padding: 11px 14px; font-size: 15px; font-weight: 800; outline: none;
     }
     .alias-input:focus { border-color: var(--gold-bright); box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2); }
+
+    .registered-player-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: rgba(10, 15, 26, 0.72); border: 1.5px solid rgba(251, 191, 36, 0.35);
+      border-radius: 14px; padding: 9px 12px;
+    }
+    .registered-player-info { font-size: 13px; color: #cbd5e1; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .registered-player-info strong { color: var(--gold-bright); font-weight: 900; font-size: 14.5px; }
+    .registered-player-actions { display: flex; gap: 6px; align-items: center; }
+    .mini-pill-btn {
+      background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(255, 255, 255, 0.2); color: #f8fafc;
+      border-radius: 9px; padding: 6px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .mini-pill-btn:hover { border-color: var(--gold-bright); }
+    .mini-pill-btn:active { transform: scale(0.96); }
+    .mini-pill-btn.gold { background: rgba(245, 158, 11, 0.18); border-color: rgba(251, 191, 36, 0.55); color: var(--gold-bright); }
+
+    /* ================= NATIVE DIALOGS (ALIAS POPUP & RANKING) ================= */
+    dialog.game-dialog {
+      border: 2px solid rgba(251, 191, 36, 0.55); border-radius: 22px; padding: 0;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); color: var(--text);
+      width: min(440px, calc(100vw - 28px)); max-height: 90dvh; overflow: hidden;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72);
+    }
+    dialog.game-dialog::backdrop {
+      background: rgba(7, 11, 20, 0.82); backdrop-filter: blur(7px);
+    }
+    .dialog-body { padding: 24px 22px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; max-height: 90dvh; }
+    .dialog-header { text-align: center; }
+    .dialog-header h2 { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: 0.8px; color: #fff; }
+    .dialog-header h2 span { color: var(--gold-bright); }
+    .dialog-header p { margin: 6px 0 0; font-size: 12.5px; color: #cbd5e1; line-height: 1.4; }
+    .alias-error { font-size: 12px; font-weight: 800; color: #f87171; min-height: 16px; }
+
+    /* ================= VICTORY VIRAL DANCE BANNER ================= */
+    #danceBanner {
+      position: fixed; top: max(18px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+      z-index: 28; display: none; flex-direction: column; align-items: center; gap: 6px;
+      pointer-events: none; width: min(92vw, 420px); text-align: center;
+    }
+    #danceBanner.active { display: flex; }
+    .dance-pill {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.95), rgba(239, 68, 68, 0.95), rgba(168, 85, 247, 0.95));
+      color: #fff; font-size: clamp(16px, 4vw, 22px); font-weight: 900; letter-spacing: 1.2px;
+      padding: 9px 20px; border-radius: 999px; border: 2px solid #fef08a;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      animation: danceBounce 0.47s ease-in-out infinite alternate;
+    }
+    .dance-sub {
+      background: rgba(15, 23, 42, 0.84); border: 1px solid rgba(254, 240, 138, 0.55);
+      color: #fef08a; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 999px;
+    }
+    @keyframes danceBounce {
+      from { transform: scale(1) rotate(-1.5deg); }
+      to { transform: scale(1.06) rotate(1.5deg); }
+    }
 
     .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 520px) { .mode-grid { grid-template-columns: 1fr; } }
@@ -299,18 +356,40 @@
     #btnCrouch { right: 114px; bottom: 70px;  }
     #btnReload { right: 122px; bottom: 16px;  }
 
-    #endModal { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; background: rgba(10, 15, 26, 0.84); backdrop-filter: blur(6px); padding: 18px; }
+    #endModal { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; background: rgba(10, 15, 26, 0.86); backdrop-filter: blur(6px); padding: 14px; overflow-y: auto; }
     #endModal.active { display: flex; }
-    .end-card { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); border: 2px solid rgba(251, 191, 36, 0.55); border-radius: 20px; padding: 26px 24px; max-width: 390px; width: 100%; text-align: center; }
-    .end-title { font-size: 36px; font-weight: 900; letter-spacing: 2px; margin: 0 0 4px; color: var(--gold-bright); }
-    .end-title.defeat { color: #f87171; }
-    .end-sub { font-size: 14px; color: #cbd5e1; margin-bottom: 18px; }
-    .end-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
-    .end-stat-box { background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; padding: 10px 6px; }
-    .end-stat-val { font-size: 20px; font-weight: 900; color: #fff; }
-    .end-stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .end-actions { display: flex; gap: 10px; }
+    .end-card { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); border: 2px solid rgba(251, 191, 36, 0.55); border-radius: 20px; padding: 20px 18px; max-width: 500px; width: 100%; max-height: 94dvh; overflow-y: auto; text-align: center; box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65); }
+    .end-title { font-size: clamp(32px, 7vw, 44px); font-weight: 900; letter-spacing: 2px; margin: 0 0 4px; color: var(--gold-bright); text-shadow: 0 3px 0 #b45309, 0 0 24px rgba(251, 191, 36, 0.45); }
+    .end-title.defeat { color: #f87171; text-shadow: 0 3px 0 #7f1d1d; }
+    .end-sub { font-size: 13.5px; color: #cbd5e1; margin-bottom: 14px; }
+    .end-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 14px; }
+    @media (max-width: 420px) { .end-stats { grid-template-columns: repeat(2, 1fr); } }
+    .end-stat-box { background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; padding: 8px 6px; }
+    .end-stat-val { font-size: 18px; font-weight: 900; color: #fff; }
+    .end-stat-lbl { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .end-actions { display: flex; gap: 10px; margin-top: 14px; }
     .end-actions button { flex: 1; }
+
+    /* ================= WINNERS RANKING TABLE (TOP 10) ================= */
+    .ranking-panel {
+      background: rgba(10, 15, 26, 0.72); border: 1px solid rgba(251, 191, 36, 0.3);
+      border-radius: 14px; padding: 10px 10px 8px; text-align: left;
+    }
+    .ranking-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .ranking-title { font-size: 13px; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.4px; }
+    .ranking-criteria { font-size: 10px; color: #94a3b8; font-weight: 700; }
+    .ranking-scroll { max-height: 215px; overflow-y: auto; border-radius: 8px; }
+    .ranking-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .ranking-table th {
+      position: sticky; top: 0; background: #0f172a; color: #94a3b8; font-size: 10px;
+      text-transform: uppercase; letter-spacing: 0.5px; padding: 6px 6px; text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .ranking-table td { padding: 6px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); color: #e2e8f0; font-weight: 700; }
+    .ranking-table th.num, .ranking-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .ranking-table tr.is-new td { background: rgba(245, 158, 11, 0.22); color: #fef08a; font-weight: 900; }
+    .rank-badge-new { display: inline-block; margin-left: 5px; font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 999px; background: #f59e0b; color: #111827; vertical-align: middle; }
+    .ranking-empty { text-align: center; padding: 16px 10px; font-size: 12px; color: #94a3b8; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -319,17 +398,69 @@
   <div id="sniperScope"></div>
   <div id="damageFlash"></div>
 
-  <!-- START SCREEN: ALIAS + MODE SELECTION -->
-  <div id="startScreen">
+  <!-- ALIAS REGISTRATION POPUP (BEFORE MODE SELECTION) -->
+  <dialog id="aliasModal" class="game-dialog" aria-labelledby="aliasModalTitle">
+    <form id="aliasForm" class="dialog-body" novalidate>
+      <div class="dialog-header">
+        <h2 id="aliasModalTitle">🔥 ANTO <span>FIRE</span></h2>
+        <p>Registra tu <strong>Nombre o Alias</strong> antes de elegir el modo de juego. Si ganas la partida, entrarás al <strong>Ranking Top 10 de Ganadores</strong>.</p>
+      </div>
+      <div class="alias-box">
+        <label class="alias-label" for="aliasPopupInput">👤 Tu Nombre o Alias</label>
+        <input id="aliasPopupInput" class="alias-input" type="text" maxlength="16" placeholder="Ej: Antonia, BodoquePro..." autocomplete="nickname" required />
+        <div id="aliasError" class="alias-error" role="alert" aria-live="polite"></div>
+      </div>
+      <button id="btnConfirmAlias" class="play-btn" type="submit" style="width:100%;">¡Registrar y Continuar!</button>
+    </form>
+  </dialog>
+
+  <!-- STANDALONE RANKING MODAL (FROM START SCREEN) -->
+  <dialog id="rankingModal" class="game-dialog" aria-labelledby="rankingModalTitle">
+    <div class="dialog-body">
+      <div class="dialog-header">
+        <h2 id="rankingModalTitle">🏆 Ranking <span>Top 10</span></h2>
+        <p>Mejores ganadores de El Pueblo (más bajas, menor daño recibido y menor tiempo).</p>
+      </div>
+      <div class="ranking-panel">
+        <div class="ranking-scroll" style="max-height:320px;">
+          <table class="ranking-table">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Jugador</th>
+                <th scope="col" class="num">Bajas</th>
+                <th scope="col" class="num">Daño</th>
+                <th scope="col" class="num">Tiempo</th>
+              </tr>
+            </thead>
+            <tbody id="rankingModalBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <button id="btnCloseRankingModal" class="play-btn" type="button" style="width:100%;padding:11px 16px;font-size:15px;">Cerrar</button>
+    </div>
+  </dialog>
+
+  <!-- VICTORY VIRAL DANCE BANNER -->
+  <div id="danceBanner" aria-live="polite">
+    <div class="dance-pill">🕺 ¡BAILE VIRAL DE VICTORIA! 🔥</div>
+    <div id="danceSubText" class="dance-sub">Celebrando el triunfo...</div>
+  </div>
+
+  <!-- START SCREEN: MODE SELECTION (SHOWN AFTER ALIAS REGISTRATION) -->
+  <div id="startScreen" class="hidden">
     <div class="start-card">
       <div class="start-brand">
         <h1>ANTO <span>FIRE</span></h1>
         <p>El Pueblo 3D • Battle Royale</p>
       </div>
 
-      <div class="alias-box">
-        <label class="alias-label" for="aliasInput">👤 Tu Nombre o Alias</label>
-        <input id="aliasInput" class="alias-input" type="text" maxlength="16" placeholder="Ej: Antonia, BodoquePro..." autocomplete="nickname" />
+      <div class="registered-player-bar">
+        <div class="registered-player-info">👤 Jugador: <strong id="registeredAliasText">Jugador</strong></div>
+        <div class="registered-player-actions">
+          <button id="btnOpenRanking" class="mini-pill-btn gold" type="button">🏆 Top 10</button>
+          <button id="btnChangeAlias" class="mini-pill-btn" type="button">✏️ Cambiar</button>
+        </div>
       </div>
 
       <div class="mode-grid">
@@ -388,7 +519,7 @@
       </div>
 
       <div class="selector-panel">
-        <div class="section-label">Elige tu personaje sticker (13 disponibles)</div>
+        <div class="section-label">Elige tu personaje sticker (15 disponibles)</div>
         <div id="charGrid" class="char-grid"></div>
         <div class="loot-legend">
           <span class="legend-chip" style="border-color:rgba(251,191,36,0.5);">🔫 Dorado = Arma / Balas</span>
@@ -470,12 +601,33 @@
   <!-- END MODAL -->
   <div id="endModal">
     <div class="end-card">
-      <div id="endTitle" class="end-title">¡BOOYAH!</div>
+      <div id="endTitle" class="end-title">¡VOYAAAA!</div>
       <div id="endSub" class="end-sub">¡Dominaste El Pueblo!</div>
       <div class="end-stats">
         <div class="end-stat-box"><div id="statRank" class="end-stat-val">#1</div><div class="end-stat-lbl">Posición</div></div>
         <div class="end-stat-box"><div id="statKills" class="end-stat-val">0</div><div class="end-stat-lbl">Bajas</div></div>
-        <div class="end-stat-box"><div id="statDmg" class="end-stat-val">0</div><div class="end-stat-lbl">Daño</div></div>
+        <div class="end-stat-box"><div id="statDmgTaken" class="end-stat-val">0</div><div class="end-stat-lbl">Daño Rec.</div></div>
+        <div class="end-stat-box"><div id="statTime" class="end-stat-val">00:00</div><div class="end-stat-lbl">Tiempo</div></div>
+      </div>
+      <div class="ranking-panel">
+        <div class="ranking-head">
+          <span class="ranking-title">🏆 Ranking de Ganadores — Top 10</span>
+          <span class="ranking-criteria">+Bajas • −Daño • −Tiempo</span>
+        </div>
+        <div class="ranking-scroll">
+          <table class="ranking-table">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Jugador</th>
+                <th scope="col" class="num">Bajas</th>
+                <th scope="col" class="num">Daño</th>
+                <th scope="col" class="num">Tiempo</th>
+              </tr>
+            </thead>
+            <tbody id="endRankingBody"></tbody>
+          </table>
+        </div>
       </div>
       <div class="end-actions">
         <button id="btnLobbyAgain" class="icon-btn" type="button" style="justify-content:center;">Personajes</button>
@@ -491,29 +643,143 @@
     import { CHARACTERS, WEAPONS, drawCartoonCharacter, drawRealisticWeapon } from "./stickers.js";
     import { OnlineRoom } from "./net.js";
 
-    const BOT_NAMES = ["BodoqueTV", "Guaripolo_31", "Huachimingo", "CerdoClima", "AngelinaPro", "TungTungSahur", "Cheemsito", "BlueyTactico", "PorkyPro", "CapyChill", "ElPepe_99"];
+    const BOT_NAMES = ["BodoqueTV", "Guaripolo_31", "Huachimingo", "CerdoClima", "AngelinaPro", "TungTungSahur", "Cheemsito", "BlueyTactico", "PorkyPro", "CapyChill", "ElPepe_99", "PikaRayo", "TogepiPro"];
     const MAP_HALF = 96;
 
     // =========================================================================
     // 1. WEB AUDIO SYNTHESIZER
     // =========================================================================
     class SoundEngine {
-      constructor() { this.ctx = null; this.muted = false; }
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.noiseBuf = null;
+        this.satCurve = null;
+        this.masterComp = null;
+      }
       init() {
-        if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            this.ctx = new AC();
+            // Master compressor keeps rapid-fire & heavy gunshots punchy without harsh clipping
+            this.masterComp = this.ctx.createDynamicsCompressor();
+            this.masterComp.threshold.value = -10;
+            this.masterComp.knee.value = 12;
+            this.masterComp.ratio.value = 6;
+            this.masterComp.attack.value = 0.002;
+            this.masterComp.release.value = 0.14;
+            this.masterComp.connect(this.ctx.destination);
+
+            // Pre-build 1.2s white-noise buffer for realistic firearm synthesis
+            const len = Math.floor(this.ctx.sampleRate * 1.2);
+            this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const ch = this.noiseBuf.getChannelData(0);
+            for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+
+            // Warm soft-clipping waveshaper curve for authentic ballistic transient punch
+            const n = 256;
+            this.satCurve = new Float32Array(n);
+            for (let i = 0; i < n; i++) {
+              const x = (i * 2) / n - 1;
+              this.satCurve[i] = Math.tanh(x * 3.2);
+            }
+          }
+        }
         if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
       }
       toggleMute() { this.muted = !this.muted; return this.muted; }
-      playShot(weapon, vol = 0.24) {
-        if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime, dur = weapon.id === "AWM" ? 0.24 : weapon.id === "M1887" ? 0.22 : 0.11;
-        const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (data.length * 0.28));
-        const noise = this.ctx.createBufferSource(); noise.buffer = buf;
-        const filter = this.ctx.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.value = 950 * weapon.pitch; filter.Q.value = 0.9;
-        const gain = this.ctx.createGain(); gain.gain.setValueAtTime(vol, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        noise.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination); noise.start(now);
+      playShot(weapon, vol = 0.28) {
+        if (this.muted || !this.ctx || !this.noiseBuf) return;
+        const now = this.ctx.currentTime;
+        const out = this.masterComp || this.ctx.destination;
+        const id = weapon && weapon.id ? weapon.id : "M4A1";
+        const jitter = 0.94 + Math.random() * 0.12; // Natural shot-to-shot acoustic variation
+
+        // Weapon-specific ballistic acoustic profiles
+        const prof = id === "AWM"
+          ? { crackFreq: 2100, bodyFreq: 520, bodyDur: 0.24, tailDur: 0.68, subStart: 165, subEnd: 26, subDur: 0.26, subGain: 0.95, bodyGain: 1.05, crackGain: 1.0, tailGain: 0.42, boltDelay: 0.035, boltFreq: 3100 }
+          : id === "M1887"
+          ? { crackFreq: 1750, bodyFreq: 420, bodyDur: 0.22, tailDur: 0.50, subStart: 155, subEnd: 30, subDur: 0.22, subGain: 1.0,  bodyGain: 1.1,  crackGain: 0.95, tailGain: 0.36, boltDelay: 0.055, boltFreq: 2400 }
+          : id === "MP40"
+          ? { crackFreq: 2800, bodyFreq: 1050, bodyDur: 0.08, tailDur: 0.20, subStart: 235, subEnd: 68, subDur: 0.075, subGain: 0.62, bodyGain: 0.72, crackGain: 0.85, tailGain: 0.18, boltDelay: 0.018, boltFreq: 4400 }
+          : { crackFreq: 2400, bodyFreq: 780,  bodyDur: 0.125, tailDur: 0.34, subStart: 195, subEnd: 46, subDur: 0.11, subGain: 0.8,  bodyGain: 0.9,  crackGain: 0.92, tailGain: 0.26, boltDelay: 0.022, boltFreq: 3800 };
+
+        const shotBus = this.ctx.createGain();
+        shotBus.gain.setValueAtTime(Math.min(1.15, vol * 1.65), now);
+        const shaper = this.ctx.createWaveShaper();
+        shaper.curve = this.satCurve;
+        shaper.oversample = "2x";
+        shotBus.connect(shaper);
+        shaper.connect(out);
+
+        const makeNoiseSrc = (dur) => {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuf;
+          const maxOff = Math.max(0.01, this.noiseBuf.duration - dur - 0.02);
+          src.start(now, Math.random() * maxOff, dur);
+          return src;
+        };
+
+        // 1) Supersonic Muzzle Crack (0 - 24ms sharp snap)
+        const crackSrc = makeNoiseSrc(0.032);
+        const crackFlt = this.ctx.createBiquadFilter();
+        crackFlt.type = "highpass";
+        crackFlt.frequency.setValueAtTime(prof.crackFreq * jitter, now);
+        const crackG = this.ctx.createGain();
+        crackG.gain.setValueAtTime(0.001, now);
+        crackG.gain.linearRampToValueAtTime(prof.crackGain, now + 0.002);
+        crackG.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+        crackSrc.connect(crackFlt); crackFlt.connect(crackG); crackG.connect(shotBus);
+
+        // 2) Low-End Chamber Punch / Sub-Bass Thump
+        const subOsc = this.ctx.createOscillator();
+        subOsc.type = id === "M1887" || id === "AWM" ? "triangle" : "sine";
+        subOsc.frequency.setValueAtTime(prof.subStart * jitter, now);
+        subOsc.frequency.exponentialRampToValueAtTime(prof.subEnd, now + prof.subDur);
+        const subG = this.ctx.createGain();
+        subG.gain.setValueAtTime(prof.subGain, now);
+        subG.gain.exponentialRampToValueAtTime(0.001, now + prof.subDur);
+        subOsc.connect(subG); subG.connect(shotBus);
+        subOsc.start(now); subOsc.stop(now + prof.subDur + 0.01);
+
+        // 3) Gunpowder Blast Body (resonant mid-low explosion)
+        const bodySrc = makeNoiseSrc(prof.bodyDur + 0.02);
+        const bodyFlt = this.ctx.createBiquadFilter();
+        bodyFlt.type = "bandpass";
+        bodyFlt.frequency.setValueAtTime(prof.bodyFreq * jitter, now);
+        bodyFlt.frequency.exponentialRampToValueAtTime(prof.bodyFreq * 0.42, now + prof.bodyDur);
+        bodyFlt.Q.value = 0.75;
+        const bodyG = this.ctx.createGain();
+        bodyG.gain.setValueAtTime(prof.bodyGain, now);
+        bodyG.gain.exponentialRampToValueAtTime(0.001, now + prof.bodyDur);
+        bodySrc.connect(bodyFlt); bodyFlt.connect(bodyG); bodyG.connect(shotBus);
+
+        // 4) Metallic Bolt / Action Clack
+        const boltSrc = this.ctx.createBufferSource();
+        boltSrc.buffer = this.noiseBuf;
+        const boltFlt = this.ctx.createBiquadFilter();
+        boltFlt.type = "bandpass";
+        boltFlt.frequency.setValueAtTime(prof.boltFreq * jitter, now + prof.boltDelay);
+        boltFlt.Q.value = 5.5;
+        const boltG = this.ctx.createGain();
+        boltG.gain.setValueAtTime(0.001, now + prof.boltDelay);
+        boltG.gain.linearRampToValueAtTime(0.26, now + prof.boltDelay + 0.003);
+        boltG.gain.exponentialRampToValueAtTime(0.001, now + prof.boltDelay + 0.032);
+        boltSrc.connect(boltFlt); boltFlt.connect(boltG); boltG.connect(shotBus);
+        boltSrc.start(now + prof.boltDelay, Math.random() * 0.5, 0.04);
+
+        // 5) Outdoor El Pueblo Echo / Acoustic Tail
+        const tailSrc = makeNoiseSrc(prof.tailDur + 0.02);
+        const tailFlt = this.ctx.createBiquadFilter();
+        tailFlt.type = "lowpass";
+        tailFlt.frequency.setValueAtTime(980, now);
+        tailFlt.frequency.exponentialRampToValueAtTime(240, now + prof.tailDur);
+        const tailG = this.ctx.createGain();
+        tailG.gain.setValueAtTime(0.001, now);
+        tailG.gain.linearRampToValueAtTime(prof.tailGain, now + 0.018);
+        tailG.gain.exponentialRampToValueAtTime(0.001, now + prof.tailDur);
+        tailSrc.connect(tailFlt); tailFlt.connect(tailG); tailG.connect(out);
       }
       playHit(headshot = false) {
         if (this.muted || !this.ctx) return;
@@ -532,12 +798,65 @@
       }
       playVictory() {
         if (this.muted || !this.ctx) return;
-        [523, 659, 784, 1046].forEach((freq, idx) => {
-          const now = this.ctx.currentTime + idx * 0.11, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+        [523, 659, 784, 1046, 1318].forEach((freq, idx) => {
+          const now = this.ctx.currentTime + idx * 0.1, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
           osc.type = "triangle"; osc.frequency.setValueAtTime(freq, now);
-          g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-          osc.connect(g); g.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.32);
+          g.gain.setValueAtTime(0.2, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.connect(g); g.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.36);
         });
+      }
+      playVictoryDanceMusic(durationSec = 5.0) {
+        if (this.muted || !this.ctx) return;
+        const start = this.ctx.currentTime + 0.03;
+        const stepDur = 60 / 128 / 2; // 8th notes at 128 BPM (~0.234s)
+        const totalSteps = Math.floor(durationSec / stepDur);
+        const bassSeq = [130.81, 130.81, 155.56, 174.61, 196.0, 174.61, 155.56, 146.83];
+        const leadSeq = [523.25, 0, 622.25, 698.46, 783.99, 698.46, 622.25, 587.33, 523.25, 622.25, 783.99, 1046.5, 932.33, 783.99, 698.46, 783.99];
+
+        for (let i = 0; i < totalSteps; i++) {
+          const t = start + i * stepDur;
+          // Punchy kick on quarter-note beats
+          if (i % 2 === 0) {
+            const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(145, t);
+            osc.frequency.exponentialRampToValueAtTime(42, t + 0.11);
+            g.gain.setValueAtTime(0.24, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + 0.14);
+          }
+          // Snappy clap/hi-hat on off-beats
+          if (i % 4 === 2) {
+            const len = Math.floor(this.ctx.sampleRate * 0.08);
+            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let k = 0; k < len; k++) data[k] = (Math.random() * 2 - 1) * Math.exp(-k / (len * 0.3));
+            const src = this.ctx.createBufferSource(); src.buffer = buf;
+            const flt = this.ctx.createBiquadFilter(); flt.type = "highpass"; flt.frequency.value = 1400;
+            const g = this.ctx.createGain(); g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+            src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+            src.start(t);
+          }
+          // Funky bass groove
+          const bFreq = bassSeq[i % bassSeq.length];
+          const bOsc = this.ctx.createOscillator(), bG = this.ctx.createGain();
+          bOsc.type = "sawtooth"; bOsc.frequency.setValueAtTime(bFreq, t);
+          const bFlt = this.ctx.createBiquadFilter(); bFlt.type = "lowpass"; bFlt.frequency.value = 520;
+          bG.gain.setValueAtTime(0.09, t); bG.gain.exponentialRampToValueAtTime(0.001, t + stepDur * 0.85);
+          bOsc.connect(bFlt); bFlt.connect(bG); bG.connect(this.ctx.destination);
+          bOsc.start(t); bOsc.stop(t + stepDur * 0.9);
+
+          // Catchy viral synth lead
+          const lFreq = leadSeq[i % leadSeq.length];
+          if (lFreq > 0) {
+            const lOsc = this.ctx.createOscillator(), lG = this.ctx.createGain();
+            lOsc.type = "triangle"; lOsc.frequency.setValueAtTime(lFreq, t);
+            lG.gain.setValueAtTime(0.11, t); lG.gain.exponentialRampToValueAtTime(0.001, t + stepDur * 0.82);
+            lOsc.connect(lG); lG.connect(this.ctx.destination);
+            lOsc.start(t); lOsc.stop(t + stepDur * 0.88);
+          }
+        }
       }
     }
     const sound = new SoundEngine();
@@ -769,9 +1088,13 @@
     // =========================================================================
     // 5. GAME STATE, PLAYER, BOTS & FX
     // =========================================================================
-    let gameRunning = false, gameOver = false, player = null, bots = [], lootItems = [], tracers = [], sparks = [], floatTexts = [];
+    let gameRunning = false, gameOver = false, player = null, bots = [], lootItems = [], tracers = [], sparks = [], floatTexts = [], confetti = [];
     let storm = { cx: 0, cz: 0, radius: 105, targetRadius: 60, phase: 1, timer: 24, shrinking: false };
     let bannerTimer = 0, frameIdx = 0;
+    let matchStartTime = 0, matchDurationSec = 0;
+    let victoryDanceActive = false, victoryDanceElapsed = 0;
+    const VICTORY_DANCE_DURATION = 5.0;
+    let victoryDanceBaseYaw = 0, victoryDanceConfettiAccum = 0;
 
     function createWeaponState(id) { const w = WEAPONS[id]; return { id, ammo: w.magSize, reserve: w.magSize * 4 }; }
     function showBanner(text, duration = 2.6) { bannerTextEl.textContent = text; bannerTextEl.style.display = "inline-block"; bannerTimer = duration; }
@@ -804,10 +1127,20 @@
     }
 
     // =========================================================================
-    // 5B. START SCREEN (ALIAS + MODE) & REAL-TIME ONLINE MULTIPLAYER
+    // 5B. ALIAS POPUP, TOP 10 WINNERS RANKING & ONLINE MULTIPLAYER
     // =========================================================================
+    const aliasModalEl = document.getElementById("aliasModal");
+    const aliasFormEl = document.getElementById("aliasForm");
+    const aliasPopupInputEl = document.getElementById("aliasPopupInput");
+    const aliasErrorEl = document.getElementById("aliasError");
+    const registeredAliasTextEl = document.getElementById("registeredAliasText");
+    const rankingModalEl = document.getElementById("rankingModal");
+    const rankingModalBodyEl = document.getElementById("rankingModalBody");
+    const endRankingBodyEl = document.getElementById("endRankingBody");
+    const danceBannerEl = document.getElementById("danceBanner");
+    const danceSubTextEl = document.getElementById("danceSubText");
+
     const startScreenEl = document.getElementById("startScreen");
-    const aliasInputEl = document.getElementById("aliasInput");
     const roomCodeInputEl = document.getElementById("roomCodeInput");
     const lobbyModeBadgeEl = document.getElementById("lobbyModeBadge");
     const onlineRosterBarEl = document.getElementById("onlineRosterBar");
@@ -815,6 +1148,104 @@
     const onlinePlayersListEl = document.getElementById("onlinePlayersList");
     const btnPlayEl = document.getElementById("btnPlay");
     const btnReadyEl = document.getElementById("btnReady");
+
+    const RANKING_STORAGE_KEY = "toonfire_winners_ranking_v1";
+
+    function formatMatchTime(totalSec) {
+      const sec = Math.max(0, Math.round(totalSec || 0));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function loadWinnersRanking() {
+      try {
+        const raw = localStorage.getItem(RANKING_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(arr)) return [];
+        return arr
+          .filter(x => x && typeof x.alias === "string")
+          .sort((a, b) => {
+            if ((b.kills || 0) !== (a.kills || 0)) return (b.kills || 0) - (a.kills || 0);
+            if ((a.damageTaken || 0) !== (b.damageTaken || 0)) return (a.damageTaken || 0) - (b.damageTaken || 0);
+            return (a.durationSec || 0) - (b.durationSec || 0);
+          })
+          .slice(0, 10);
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function recordWinner({ alias, charEmoji, charName, kills, damageTaken, durationSec }) {
+      const entry = {
+        id: "w_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        alias: (alias || "Jugador").slice(0, 16),
+        charEmoji: charEmoji || "🏆",
+        charName: charName || "",
+        kills: Math.max(0, Math.round(kills || 0)),
+        damageTaken: Math.max(0, Math.round(damageTaken || 0)),
+        durationSec: Math.max(1, Math.round(durationSec || 1)),
+        date: new Date().toISOString()
+      };
+      const list = loadWinnersRanking();
+      list.push(entry);
+      list.sort((a, b) => {
+        if (b.kills !== a.kills) return b.kills - a.kills;
+        if (a.damageTaken !== b.damageTaken) return a.damageTaken - b.damageTaken;
+        return a.durationSec - b.durationSec;
+      });
+      const top10 = list.slice(0, 10);
+      try { localStorage.setItem(RANKING_STORAGE_KEY, JSON.stringify(top10)); } catch (_) {}
+      const placedIdx = top10.findIndex(x => x.id === entry.id);
+      return { top10, entryId: entry.id, placedRank: placedIdx >= 0 ? placedIdx + 1 : null };
+    }
+
+    function renderRankingTable(tbodyEl, highlightId = null) {
+      const list = loadWinnersRanking();
+      tbodyEl.innerHTML = "";
+      if (list.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 5;
+        td.className = "ranking-empty";
+        td.textContent = "Aún no hay ganadores registrados. ¡Gana una partida para entrar al Top 10!";
+        tr.appendChild(td);
+        tbodyEl.appendChild(tr);
+        return;
+      }
+      const medals = ["🥇", "🥈", "🥉"];
+      list.forEach((row, idx) => {
+        const tr = document.createElement("tr");
+        if (highlightId && row.id === highlightId) tr.classList.add("is-new");
+
+        const tdPos = document.createElement("td");
+        tdPos.textContent = idx < 3 ? medals[idx] : `#${idx + 1}`;
+
+        const tdName = document.createElement("td");
+        tdName.textContent = `${row.charEmoji || "🔥"} ${row.alias}`;
+        if (highlightId && row.id === highlightId) {
+          const badge = document.createElement("span");
+          badge.className = "rank-badge-new";
+          badge.textContent = "¡TÚ!";
+          tdName.appendChild(badge);
+        }
+
+        const tdKills = document.createElement("td");
+        tdKills.className = "num";
+        tdKills.textContent = String(row.kills);
+
+        const tdDmg = document.createElement("td");
+        tdDmg.className = "num";
+        tdDmg.textContent = String(row.damageTaken);
+
+        const tdTime = document.createElement("td");
+        tdTime.className = "num";
+        tdTime.textContent = formatMatchTime(row.durationSec);
+
+        tr.append(tdPos, tdName, tdKills, tdDmg, tdTime);
+        tbodyEl.appendChild(tr);
+      });
+    }
 
     // Force Fullscreen helper (triggers automatically on first tap/click & mode/match start)
     function requestGameFullscreen() {
@@ -839,13 +1270,67 @@
     const myPlayerId = "p_" + Math.random().toString(36).slice(2, 10);
     let gameMode = "bots"; // "bots" | "online"
     let playerAlias = (localStorage.getItem("toonfire_alias") || "").trim();
+    let aliasRegistered = false;
     let onlineRoomCode = (localStorage.getItem("toonfire_room") || "PUEBLO-1").trim().toUpperCase() || "PUEBLO-1";
     let netRoom = null, netSyncAccum = 0, lobbyHeartbeatTimer = null, netStatus = "idle";
     let localReady = false, readyNoticeText = "", readyNoticeUntil = 0, readyCountdownTimer = null, readyCountdownSec = 0;
     const remotePlayers = new Map();
 
-    aliasInputEl.value = playerAlias;
     roomCodeInputEl.value = onlineRoomCode;
+    aliasPopupInputEl.value = playerAlias;
+
+    function openAliasPopup() {
+      aliasPopupInputEl.value = playerAlias;
+      aliasErrorEl.textContent = "";
+      if (typeof aliasModalEl.showModal === "function") {
+        if (!aliasModalEl.open) aliasModalEl.showModal();
+      } else {
+        aliasModalEl.setAttribute("open", "");
+      }
+      setTimeout(() => aliasPopupInputEl.focus(), 40);
+    }
+
+    aliasModalEl.addEventListener("cancel", (e) => {
+      if (!aliasRegistered) e.preventDefault();
+    });
+
+    aliasFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sound.init();
+      const raw = (aliasPopupInputEl.value || "").trim().replace(/\s+/g, " ").slice(0, 16);
+      if (!raw) {
+        aliasErrorEl.textContent = "Por favor escribe tu Nombre o Alias para continuar.";
+        aliasPopupInputEl.focus();
+        return;
+      }
+      playerAlias = raw;
+      aliasRegistered = true;
+      localStorage.setItem("toonfire_alias", playerAlias);
+      registeredAliasTextEl.textContent = playerAlias;
+      aliasErrorEl.textContent = "";
+      if (typeof aliasModalEl.close === "function" && aliasModalEl.open) aliasModalEl.close();
+      else aliasModalEl.removeAttribute("open");
+      startScreenEl.classList.remove("hidden");
+    });
+
+    document.getElementById("btnChangeAlias").addEventListener("click", () => {
+      openAliasPopup();
+    });
+    document.getElementById("btnOpenRanking").addEventListener("click", () => {
+      renderRankingTable(rankingModalBodyEl);
+      if (typeof rankingModalEl.showModal === "function") {
+        if (!rankingModalEl.open) rankingModalEl.showModal();
+      } else {
+        rankingModalEl.setAttribute("open", "");
+      }
+    });
+    document.getElementById("btnCloseRankingModal").addEventListener("click", () => {
+      if (typeof rankingModalEl.close === "function" && rankingModalEl.open) rankingModalEl.close();
+      else rankingModalEl.removeAttribute("open");
+    });
+
+    // Prompt for Nombre / Alias before showing mode selection
+    openAliasPopup();
 
     function sanitizeAlias(raw) {
       const clean = (raw || "").trim().replace(/\s+/g, " ").slice(0, 16);
@@ -1139,8 +1624,9 @@
     function enterMode(mode) {
       sound.init();
       requestGameFullscreen();
-      playerAlias = sanitizeAlias(aliasInputEl.value);
-      aliasInputEl.value = playerAlias;
+      if (!playerAlias) { openAliasPopup(); return; }
+      playerAlias = sanitizeAlias(playerAlias);
+      registeredAliasTextEl.textContent = playerAlias;
       localStorage.setItem("toonfire_alias", playerAlias);
       onlineRoomCode = sanitizeRoom(roomCodeInputEl.value);
       roomCodeInputEl.value = onlineRoomCode;
@@ -1159,6 +1645,8 @@
     function goToStartScreen() {
       disconnectOnlineRoom();
       gameRunning = false;
+      victoryDanceActive = false;
+      danceBannerEl.classList.remove("active");
       hudEl.classList.remove("active");
       endModalEl.classList.remove("active");
       sniperScopeEl.classList.remove("active");
@@ -1195,7 +1683,7 @@
         weapons: [createWeaponState("M4A1"), createWeaponState("M1887")], activeSlot: 0,
         fireCooldown: 0, reloadTimer: 0, medkitTimer: 0, muzzleFlash: 0,
         aiming: false, crouching: false, parachute: true, animPhase: 0, facing: 1,
-        kills: 0, damageDealt: 0, alive: true, fireBlip: 0,
+        kills: 0, damageDealt: 0, damageTaken: 0, alive: true, fireBlip: 0,
         visual: createStickerSprite()
       };
 
@@ -1242,6 +1730,10 @@
       stormMesh.visible = gameMode === "bots";
       stormWarningEl.style.display = "none";
       killFeedEl.innerHTML = "";
+      confetti = [];
+      victoryDanceActive = false; victoryDanceElapsed = 0;
+      danceBannerEl.classList.remove("active");
+      matchStartTime = performance.now(); matchDurationSec = 0;
       lobbyEl.classList.add("hidden"); startScreenEl.classList.add("hidden"); endModalEl.classList.remove("active"); hudEl.classList.add("active"); sniperScopeEl.classList.remove("active");
       gameRunning = true; gameOver = false; netSyncAccum = 0;
       updateWeaponSlotsUI(); updateHudUI();
@@ -1401,11 +1893,12 @@
     document.getElementById("btnMuteLobby").addEventListener("click", () => { sound.toggleMute(); syncMuteButtons(); });
     document.getElementById("btnMuteHud").addEventListener("click", () => { sound.toggleMute(); syncMuteButtons(); });
     function returnToLobby() {
-      gameRunning = false; localReady = false; cancelReadyCountdown();
+      gameRunning = false; victoryDanceActive = false; localReady = false; cancelReadyCountdown();
       input.firing = false; input.aimX = input.aimY = input.fireAimX = input.fireAimY = 0;
       if (gameMode === "online" && netRoom) {
         sendLobbyPresenceNow();
       }
+      danceBannerEl.classList.remove("active");
       hudEl.classList.remove("active"); endModalEl.classList.remove("active"); sniperScopeEl.classList.remove("active"); lobbyEl.classList.remove("hidden");
       updateOnlineRosterUI();
     }
@@ -1587,6 +2080,7 @@
     function damagePlayer(amount, sourceName, weaponName, sourceId = null) {
       if (!player.alive || gameOver) return;
       if (sourceName === "Zona" && player.charDef.stormResist) amount *= player.charDef.stormResist;
+      player.damageTaken += amount;
       if (player.armor > 0 && sourceName !== "Zona") { const absorbed = Math.min(player.armor, amount * 0.45); player.armor -= absorbed; amount -= absorbed; }
       player.hp -= amount;
       damageFlashEl.classList.add("hit"); setTimeout(() => damageFlashEl.classList.remove("hit"), 190);
@@ -1602,9 +2096,27 @@
       updateHudUI();
     }
 
-    function finishMatch(victory, killerName = "", killerWeapon = "") {
-      gameOver = true; input.firing = false; input.aimX = input.aimY = input.fireAimX = input.fireAimY = 0; sniperScopeEl.classList.remove("active");
+    function spawnVictoryConfetti(count = 24) {
+      const w = fxCanvas.width || window.innerWidth;
+      const colors = ["#fbbf24", "#ef4444", "#38bdf8", "#4ade80", "#f472b6", "#a855f7", "#ffffff"];
+      for (let i = 0; i < count; i++) {
+        confetti.push({
+          x: Math.random() * w,
+          y: -14 - Math.random() * 60,
+          vx: (Math.random() - 0.5) * 110,
+          vy: 130 + Math.random() * 190,
+          size: 6 + Math.random() * 7,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 10,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 3.4 + Math.random() * 1.8
+        });
+      }
+    }
+
+    function showEndModal(victory, killerName = "", killerWeapon = "", highlightId = null, placedRank = null) {
       const titleEl = document.getElementById("endTitle"), subEl = document.getElementById("endSub"), playAgainEl = document.getElementById("btnPlayAgain");
+      const dmgTakenRounded = Math.round(player.damageTaken || 0);
       if (gameMode === "online") {
         titleEl.textContent = "ELIMINADO"; titleEl.classList.add("defeat");
         subEl.textContent = killerName ? `Te eliminó ${killerName} con ${killerWeapon}.` : "Caíste en la sala online.";
@@ -1612,14 +2124,105 @@
         playAgainEl.textContent = "🪂 Volver a caer";
       } else {
         const rank = victory ? 1 : bots.filter(b => b.alive).length + 1;
-        if (victory) { titleEl.textContent = "¡BOOYAH!"; titleEl.classList.remove("defeat"); subEl.textContent = `¡${player.name} dominó El Pueblo con ${player.charDef.name}!`; sound.playVictory(); }
-        else { titleEl.textContent = "ELIMINADO"; titleEl.classList.add("defeat"); subEl.textContent = `${player.name}, quedaste en el puesto #${rank} de 12.`; }
+        if (victory) {
+          titleEl.textContent = "¡VOYAAAA!";
+          titleEl.classList.remove("defeat");
+          const topNote = placedRank ? ` • ¡Entraste al puesto #${placedRank} del Top 10!` : "";
+          subEl.textContent = `¡${player.name} ganó en El Pueblo con ${player.charDef.name}!${topNote}`;
+          sound.playVictory();
+        } else {
+          titleEl.textContent = "ELIMINADO";
+          titleEl.classList.add("defeat");
+          subEl.textContent = `${player.name}, quedaste en el puesto #${rank} de 12.`;
+        }
         document.getElementById("statRank").textContent = "#" + rank;
         playAgainEl.textContent = "Jugar de nuevo";
       }
       document.getElementById("statKills").textContent = player.kills;
-      document.getElementById("statDmg").textContent = player.damageDealt;
+      document.getElementById("statDmgTaken").textContent = dmgTakenRounded;
+      document.getElementById("statTime").textContent = formatMatchTime(matchDurationSec);
+      renderRankingTable(endRankingBodyEl, highlightId);
       endModalEl.classList.add("active");
+    }
+
+    function startVictoryDance() {
+      victoryDanceActive = true;
+      victoryDanceElapsed = 0;
+      victoryDanceConfettiAccum = 0;
+      victoryDanceBaseYaw = player.yaw;
+      player.y = 0;
+      player.vy = 0;
+      player.crouching = false;
+      player.aiming = false;
+      player.parachute = false;
+      player.visual.sprite.visible = true;
+      hudEl.classList.remove("active");
+      sniperScopeEl.classList.remove("active");
+      stormWarningEl.style.display = "none";
+      danceSubTextEl.textContent = `¡${player.name} celebra con ${player.charDef.name}!`;
+      danceBannerEl.classList.add("active");
+      confetti = [];
+      spawnVictoryConfetti(55);
+      sound.playVictoryDanceMusic(VICTORY_DANCE_DURATION);
+    }
+
+    function updateVictoryDance(dt) {
+      victoryDanceElapsed += dt;
+      victoryDanceConfettiAccum += dt;
+      if (victoryDanceConfettiAccum >= 0.35) {
+        victoryDanceConfettiAccum = 0;
+        spawnVictoryConfetti(14);
+      }
+
+      // Heroic orbiting camera around the dancing winner
+      const progress = Math.min(1, victoryDanceElapsed / VICTORY_DANCE_DURATION);
+      const orbitAngle = victoryDanceBaseYaw + Math.PI + progress * Math.PI * 1.75;
+      const desiredDist = 3.7;
+      const camDirX = Math.sin(orbitAngle), camDirZ = Math.cos(orbitAngle);
+      const safeDist = Math.max(1.8, raycastObstacles(player.x, player.y + 1.4, player.z, camDirX, 0.12, camDirZ, desiredDist, 0.12) - 0.3);
+      camera.fov += (54 - camera.fov) * 0.15;
+      camera.updateProjectionMatrix();
+      camera.position.set(
+        player.x + camDirX * safeDist,
+        player.y + 1.65 + Math.sin(victoryDanceElapsed * 2.5) * 0.14,
+        player.z + camDirZ * safeDist
+      );
+      camera.lookAt(player.x, player.y + 1.28, player.z);
+
+      // Update dancing vinyl sticker sprite (no weapon so they can dance freely!)
+      updateStickerSprite(player, true, {
+        showBackpack: false, facing: 1, crouching: false,
+        weapon: null, muzzleFlash: 0, parachute: false, inAir: false,
+        danceTime: victoryDanceElapsed
+      });
+
+      if (victoryDanceElapsed >= VICTORY_DANCE_DURATION) {
+        victoryDanceActive = false;
+        danceBannerEl.classList.remove("active");
+        const rec = recordWinner({
+          alias: player.name,
+          charEmoji: player.charDef.emoji,
+          charName: player.charDef.name,
+          kills: player.kills,
+          damageTaken: Math.round(player.damageTaken || 0),
+          durationSec: matchDurationSec
+        });
+        showEndModal(true, "", "", rec.entryId, rec.placedRank);
+      }
+    }
+
+    function finishMatch(victory, killerName = "", killerWeapon = "") {
+      if (gameOver) return;
+      gameOver = true;
+      input.firing = false; input.aimX = input.aimY = input.fireAimX = input.fireAimY = 0;
+      sniperScopeEl.classList.remove("active");
+      matchDurationSec = Math.max(1, Math.round((performance.now() - matchStartTime) / 1000));
+
+      if (victory && gameMode !== "online") {
+        startVictoryDance();
+      } else {
+        showEndModal(false, killerName, killerWeapon, null, null);
+      }
     }
 
     // =========================================================================
@@ -1932,6 +2535,23 @@
           fxCtx.fillText(ft.text, sx, sy); fxCtx.restore();
         }
       }
+
+      // Celebratory confetti particles during the viral victory dance
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i];
+        c.life -= dt;
+        c.x += c.vx * dt;
+        c.y += c.vy * dt;
+        c.rot += c.vrot * dt;
+        if (c.life <= 0 || c.y > fxCanvas.height + 30) { confetti.splice(i, 1); continue; }
+        fxCtx.save();
+        fxCtx.translate(c.x, c.y);
+        fxCtx.rotate(c.rot);
+        fxCtx.globalAlpha = Math.min(1, c.life);
+        fxCtx.fillStyle = c.color;
+        fxCtx.fillRect(-c.size * 0.5, -c.size * 0.28, c.size, c.size * 0.56);
+        fxCtx.restore();
+      }
     }
 
     function renderMinimap() {
@@ -1983,11 +2603,17 @@
     function mainLoop(now) {
       const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
       if (gameRunning && player) {
-        const camBasis = updateCameraBasis();
-        if (!gameOver) updateSimulation(dt, camBasis);
-        renderer.render(scene, camera);
-        renderFXOverlay(dt);
-        renderMinimap();
+        if (victoryDanceActive) {
+          updateVictoryDance(dt);
+          renderer.render(scene, camera);
+          renderFXOverlay(dt);
+        } else {
+          const camBasis = updateCameraBasis();
+          if (!gameOver) updateSimulation(dt, camBasis);
+          renderer.render(scene, camera);
+          renderFXOverlay(dt);
+          renderMinimap();
+        }
       } else {
         // Render scenic rotating camera over El Pueblo behind the Lobby!
         const t = now * 0.00012;

@@ -11,7 +11,9 @@ export const CHARACTERS = [
   { id: "bingo", name: "Bingo", emoji: "🦊", role: "Animado", tag: "Cachorrita naranja valiente", perk: "🔄 Recarga 15% más rápido", speedMult: 1.04, reloadMult: 0.85, bodyColor: "#f97316", headColor: "#fdba74", accentColor: "#fef3c7", legsColor: "#c2410c" },
   { id: "cheems", name: "Cheems", emoji: "🐕", role: "Meme", tag: "Shiba táctico legendario", perk: "❤️ +15 de Vida máxima", speedMult: 1.0, hpBonus: 15, bodyColor: "#d97706", headColor: "#fcd34d", accentColor: "#dc2626", legsColor: "#92400e" },
   { id: "pepe", name: "Pepe el Sapo", emoji: "🐸", role: "Meme", tag: "El sapo más clásico de los memes", perk: "🎯 +18% de Precisión", speedMult: 1.01, spreadMult: 0.82, bodyColor: "#15803d", headColor: "#4ade80", accentColor: "#1d4ed8", legsColor: "#166534" },
-  { id: "capy", name: "Capibara", emoji: "🍊", role: "Meme", tag: "Capibara chill con corazón", perk: "🩹 Empieza con +1 Botiquín", speedMult: 0.99, medkitBonus: 1, bodyColor: "#c27849", headColor: "#e09f74", accentColor: "#f472b6", legsColor: "#78350f" }
+  { id: "capy", name: "Capibara", emoji: "🍊", role: "Meme", tag: "Capibara chill con corazón", perk: "🩹 Empieza con +1 Botiquín", speedMult: 0.99, medkitBonus: 1, bodyColor: "#c27849", headColor: "#e09f74", accentColor: "#f472b6", legsColor: "#78350f" },
+  { id: "pikachu", name: "Pikachu", emoji: "⚡", role: "Pokémon", tag: "Ratón eléctrico con gorro invernal", perk: "⚡ +8% Velocidad y recarga rápida", speedMult: 1.08, reloadMult: 0.90, bodyColor: "#facc15", headColor: "#fde047", accentColor: "#ef4444", legsColor: "#ca8a04" },
+  { id: "togepi", name: "Togepi", emoji: "🥚", role: "Pokémon", tag: "Huevito tejido lleno de buena suerte", perk: "🥚 +20 Escudo y +1 Botiquín", speedMult: 1.02, armorBonus: 20, medkitBonus: 1, bodyColor: "#fef3c7", headColor: "#fde68a", accentColor: "#ef4444", legsColor: "#d97706" }
 ];
 
 export const WEAPONS = {
@@ -112,15 +114,18 @@ loadRigAssets(ANTONIA_RIG, {
 
 // Unified Single-Image Custom Vinyl Sticker Sprites
 const CUSTOM_SPRITE_DEFS = {
-  cerdoclima: { src: "./assets/cerdoclima.png", w: 243, h: 280, heightMult: 1.28, gunX: 0.06, gunY: 0.34 },
-  porky:      { src: "./assets/peppa.png",      w: 218, h: 300, heightMult: 1.32, gunX: 0.06, gunY: 0.36 },
-  tungtung:   { src: "./assets/tungtung.png",   w: 145, h: 300, heightMult: 1.42, gunX: 0.06, gunY: 0.44 },
-  angelina:   { src: "./assets/ballerina.png",  w: 255, h: 300, heightMult: 1.34, gunX: 0.06, gunY: 0.38 },
-  cheems:     { src: "./assets/cheems.png",     w: 224, h: 300, heightMult: 1.30, gunX: 0.05, gunY: 0.38 },
-  pepe:       { src: "./assets/pepe.png",       w: 188, h: 300, heightMult: 1.38, gunX: 0.05, gunY: 0.42 },
-  capy:       { src: "./assets/capibara.png",   w: 245, h: 300, heightMult: 1.24, gunX: 0.06, gunY: 0.36 },
-  bingo:      { src: "./assets/bingo.png",      w: 225, h: 300, heightMult: 1.32, gunX: 0.06, gunY: 0.38 },
-  bluey:      { src: "./assets/bluey.png",      w: 202, h: 300, heightMult: 1.34, gunX: 0.06, gunY: 0.38 }
+  huachimingo:{ src: "./assets/huachimingo.png", w: 181, h: 300, heightMult: 1.42, gunX: 0.06, gunY: 0.44 },
+  cerdoclima: { src: "./assets/cerdoclima.png",  w: 243, h: 280, heightMult: 1.28, gunX: 0.06, gunY: 0.34 },
+  porky:      { src: "./assets/peppa.png",       w: 218, h: 300, heightMult: 1.32, gunX: 0.06, gunY: 0.36 },
+  tungtung:   { src: "./assets/tungtung.png",    w: 145, h: 300, heightMult: 1.42, gunX: 0.06, gunY: 0.44 },
+  angelina:   { src: "./assets/ballerina.png",   w: 255, h: 300, heightMult: 1.34, gunX: 0.06, gunY: 0.38 },
+  cheems:     { src: "./assets/cheems.png",      w: 224, h: 300, heightMult: 1.30, gunX: 0.05, gunY: 0.38 },
+  pepe:       { src: "./assets/pepe.png",        w: 188, h: 300, heightMult: 1.38, gunX: 0.05, gunY: 0.42 },
+  capy:       { src: "./assets/capibara.png",    w: 245, h: 300, heightMult: 1.24, gunX: 0.06, gunY: 0.36 },
+  bingo:      { src: "./assets/bingo.png",       w: 225, h: 300, heightMult: 1.32, gunX: 0.06, gunY: 0.38 },
+  bluey:      { src: "./assets/bluey.png",       w: 202, h: 300, heightMult: 1.34, gunX: 0.06, gunY: 0.38 },
+  pikachu:    { src: "./assets/pikachu.png",     w: 231, h: 300, heightMult: 1.24, gunX: 0.06, gunY: 0.34 },
+  togepi:     { src: "./assets/togepi.png",      w: 312, h: 300, heightMult: 1.12, gunX: 0.06, gunY: 0.32 }
 };
 export const CUSTOM_SPRITES = {};
 Object.keys(CUSTOM_SPRITE_DEFS).forEach((id) => {
@@ -549,14 +554,93 @@ export function drawCartoonCharacter(g, charDef, x, y, scale, animPhase, opts = 
   const crouchFactor = opts.crouching ? 0.74 : 1.0;
   const h = scale * 1.75 * crouchFactor;
   const w = scale * 0.76;
-  const facing = opts.facing === -1 ? -1 : 1;
+  const isDancing = typeof opts.danceTime === "number" && opts.danceTime >= 0;
+  let facing = opts.facing === -1 ? -1 : 1;
+
+  // Viral 5-second victory dance choreography (128 BPM)
+  let danceDx = 0, danceHop = 0, danceTilt = 0, danceSx = 1, danceSy = 1;
+  let effectiveAnimPhase = animPhase;
+  if (isDancing) {
+    const dt = opts.danceTime;
+    const beat = dt * (128 / 60);
+    effectiveAnimPhase = dt * 15;
+
+    if (dt < 1.5) {
+      // Phase 1: Hype Bounce & Side-Step (Griddy groove)
+      danceHop = Math.abs(Math.sin(beat * Math.PI)) * (h * 0.16);
+      danceDx = Math.sin(beat * Math.PI * 0.5) * (w * 0.34);
+      danceTilt = Math.sin(beat * Math.PI) * 0.16;
+      danceSx = 1 + Math.sin(beat * Math.PI * 2) * 0.11;
+      danceSy = 1 - Math.sin(beat * Math.PI * 2) * 0.10;
+      facing = Math.sin(beat * Math.PI * 0.5) >= 0 ? 1 : -1;
+    } else if (dt < 2.9) {
+      // Phase 2: Viral Floss / Hip-Whip
+      const whip = Math.sin(beat * Math.PI * 2);
+      danceHop = Math.abs(whip) * (h * 0.10);
+      danceDx = whip * (w * 0.28);
+      danceTilt = whip * 0.28;
+      danceSx = 1 + Math.abs(whip) * 0.14;
+      danceSy = 0.94 + Math.cos(beat * Math.PI * 4) * 0.08;
+      facing = 1;
+    } else if (dt < 4.1) {
+      // Phase 3: 360° Viral Spin + Jump Pop
+      const tSpin = dt - 2.9;
+      danceHop = Math.abs(Math.sin(beat * Math.PI)) * (h * 0.26);
+      danceTilt = Math.sin(tSpin * 10) * 0.14;
+      const spinCos = Math.cos(tSpin * Math.PI * 3.4);
+      facing = (spinCos >= 0 ? 1 : -1) * Math.max(0.2, Math.abs(spinCos));
+      danceSx = 1.06;
+      danceSy = 1.06;
+    } else {
+      // Phase 4: Grand Finale Leap & Victory Pose
+      const tEnd = dt - 4.1;
+      const leap = tEnd < 0.45 ? Math.sin((tEnd / 0.45) * Math.PI) * (h * 0.32) : 0;
+      danceHop = leap;
+      danceTilt = tEnd < 0.45 ? Math.sin(tEnd * 14) * 0.18 : -0.14 + Math.sin(beat * Math.PI) * 0.04;
+      const pulse = 1.05 + Math.sin(beat * Math.PI * 2) * 0.05;
+      danceSx = pulse;
+      danceSy = pulse;
+      facing = 1;
+    }
+  }
 
   g.save();
   g.translate(x, y);
 
+  // Pulsing golden disco aura & starburst rays behind dancing winner
+  if (isDancing) {
+    const dt = opts.danceTime;
+    const beatPulse = 0.85 + 0.2 * Math.sin(dt * 13.4);
+    const auraY = -h * 0.65;
+    const auraR = h * 0.92 * beatPulse;
+    g.save();
+    g.translate(danceDx, auraY - danceHop * 0.5);
+    const grad = g.createRadialGradient(0, 0, auraR * 0.1, 0, 0, auraR);
+    grad.addColorStop(0, "rgba(254, 240, 138, 0.72)");
+    grad.addColorStop(0.5, "rgba(251, 191, 36, 0.32)");
+    grad.addColorStop(1, "rgba(251, 191, 36, 0)");
+    g.fillStyle = grad;
+    g.beginPath(); g.arc(0, 0, auraR, 0, Math.PI * 2); g.fill();
+
+    // Rotating victory rays
+    g.rotate(dt * 1.8);
+    g.fillStyle = "rgba(254, 240, 138, 0.26)";
+    for (let r = 0; r < 8; r++) {
+      g.rotate(Math.PI / 4);
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(-auraR * 0.13, -auraR * 0.96);
+      g.lineTo(auraR * 0.13, -auraR * 0.96);
+      g.closePath();
+      g.fill();
+    }
+    g.restore();
+  }
+
   if (!opts.inAir && opts.shadow !== false) {
-    g.fillStyle = "rgba(0, 0, 0, 0.34)";
-    g.beginPath(); g.ellipse(0, 0, w * 0.65, w * 0.22, 0, 0, Math.PI * 2); g.fill();
+    const shadowScale = isDancing ? Math.max(0.55, 1 - danceHop / (h * 0.55)) : 1;
+    g.fillStyle = isDancing ? "rgba(251, 191, 36, 0.42)" : "rgba(0, 0, 0, 0.34)";
+    g.beginPath(); g.ellipse(danceDx, 0, w * 0.65 * shadowScale, w * 0.22 * shadowScale, 0, 0, Math.PI * 2); g.fill();
   }
 
   if (opts.parachute) {
@@ -573,15 +657,40 @@ export function drawCartoonCharacter(g, charDef, x, y, scale, animPhase, opts = 
   }
 
   g.save();
-  g.scale(facing, 1);
+  if (isDancing) {
+    g.translate(danceDx, -danceHop);
+    g.rotate(danceTilt);
+    g.scale(facing * danceSx, danceSy);
+  } else {
+    g.scale(facing, 1);
+  }
   g.save();
-  g.shadowColor = "rgba(0, 0, 0, 0.45)";
-  g.shadowBlur = Math.max(2, scale * 0.12);
+  g.shadowColor = isDancing ? "rgba(251, 191, 36, 0.65)" : "rgba(0, 0, 0, 0.45)";
+  g.shadowBlur = Math.max(2, scale * (isDancing ? 0.2 : 0.12));
   g.shadowOffsetY = Math.max(1, scale * 0.04);
-  drawStickerBodyPass(g, charDef, w, h, scale, animPhase, opts, true);
+  drawStickerBodyPass(g, charDef, w, h, scale, effectiveAnimPhase, opts, true);
   g.restore();
-  drawStickerBodyPass(g, charDef, w, h, scale, animPhase, opts, false);
+  drawStickerBodyPass(g, charDef, w, h, scale, effectiveAnimPhase, opts, false);
   g.restore();
+
+  // Floating musical notes & sparkles during the viral dance
+  if (isDancing) {
+    const dt = opts.danceTime;
+    const notes = ["🎵", "✨", "🎶", "🔥"];
+    g.save();
+    g.font = `900 ${Math.round(scale * 0.34)}px sans-serif`;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    for (let i = 0; i < 4; i++) {
+      const phase = (dt * 1.4 + i * 0.25) % 1;
+      const angle = i * 1.65 + dt * 2.4;
+      const nx = danceDx + Math.cos(angle) * (w * 0.85);
+      const ny = -h * (0.45 + phase * 0.95) - danceHop * 0.3;
+      g.globalAlpha = Math.sin(phase * Math.PI);
+      g.fillText(notes[i], nx, ny);
+    }
+    g.restore();
+  }
 
   if (opts.showHud) {
     const barW = Math.max(46, w * 1.4), barY = -h * 1.48;
