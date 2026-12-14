@@ -115,6 +115,58 @@
       to { transform: scale(1.06) rotate(1.5deg); }
     }
 
+    /* ================= 10s WEAPON SELECTION SCREEN ================= */
+    #weaponSelectModal {
+      position: fixed; inset: 0; z-index: 38; display: none; align-items: center; justify-content: center;
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      background: rgba(8, 13, 24, 0.90); backdrop-filter: blur(8px); overflow-y: auto;
+    }
+    #weaponSelectModal.active { display: flex; }
+    .wselect-card {
+      width: min(860px, 100%); max-height: 94dvh; overflow-y: auto;
+      background: linear-gradient(180deg, rgba(22, 32, 52, 0.97) 0%, rgba(12, 18, 32, 0.98) 100%);
+      border: 2px solid rgba(251, 191, 36, 0.55); border-radius: 22px; padding: 18px 18px 16px;
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.72); display: flex; flex-direction: column; gap: 12px;
+    }
+    .wselect-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .wselect-title h2 { margin: 0; font-size: clamp(20px, 4.2vw, 28px); font-weight: 900; color: #fff; letter-spacing: 0.6px; }
+    .wselect-title h2 span { color: var(--gold-bright); }
+    .wselect-title p { margin: 3px 0 0; font-size: 12px; color: #cbd5e1; font-weight: 600; }
+    .wselect-timer-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(239, 68, 68, 0.18); border: 2px solid rgba(248, 113, 113, 0.75);
+      color: #fef08a; border-radius: 999px; padding: 7px 15px; font-size: 18px; font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .wselect-progress { width: 100%; height: 7px; background: rgba(15, 23, 42, 0.9); border-radius: 999px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.14); }
+    .wselect-progress-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #fbbf24, #ef4444); transition: width 0.1s linear; }
+    .wselect-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+    @media (max-width: 720px) { .wselect-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; } }
+    .wselect-item {
+      background: rgba(15, 23, 42, 0.88); border: 2px solid rgba(255, 255, 255, 0.14); border-radius: 14px;
+      padding: 10px 9px; text-align: left; cursor: pointer; color: #fff;
+      display: flex; flex-direction: column; gap: 6px; transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .wselect-item:hover { border-color: rgba(251, 191, 36, 0.65); transform: translateY(-2px); }
+    .wselect-item.selected { border-color: var(--gold-bright); background: rgba(245, 158, 11, 0.2); box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.28); }
+    .wselect-img-wrap {
+      height: 62px; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.08), rgba(10, 15, 26, 0.4) 75%);
+      border-radius: 10px; padding: 6px;
+    }
+    .wselect-img-wrap img { max-width: 100%; max-height: 50px; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55)); }
+    .wselect-name-row { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+    .wselect-name { font-size: 14px; font-weight: 900; color: #fff; }
+    .wselect-role { font-size: 10px; font-weight: 800; color: var(--gold-bright); }
+    .wselect-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+    .wstat-chip { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
+    .wstat-chip.pos { background: rgba(34, 197, 94, 0.18); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .wstat-chip.neg { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .wstat-chip.neu { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.32); }
+    .wselect-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .wselect-chosen { font-size: 13px; color: #cbd5e1; font-weight: 700; }
+    .wselect-chosen strong { color: var(--gold-bright); font-weight: 900; }
+
     .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 520px) { .mode-grid { grid-template-columns: 1fr; } }
     .mode-card {
@@ -447,6 +499,25 @@
     <div id="danceSubText" class="dance-sub">Celebrando el triunfo...</div>
   </div>
 
+  <!-- 10-SECOND STARTING WEAPON SELECTION OVERLAY -->
+  <div id="weaponSelectModal" role="dialog" aria-modal="true" aria-labelledby="weaponSelectTitle">
+    <div class="wselect-card">
+      <div class="wselect-top">
+        <div class="wselect-title">
+          <h2 id="weaponSelectTitle">🔫 Elige tu <span>Arma Inicial</span></h2>
+          <p>Toca un arma para seleccionarla y escuchar su disparo real. La partida iniciará al terminar la cuenta regresiva.</p>
+        </div>
+        <div class="wselect-timer-pill">⏱ <span id="weaponTimerSec">10</span>s</div>
+      </div>
+      <div class="wselect-progress"><div id="weaponProgressFill" class="wselect-progress-fill"></div></div>
+      <div id="weaponSelectGrid" class="wselect-grid"></div>
+      <div class="wselect-footer">
+        <div class="wselect-chosen">Arma seleccionada: <strong id="weaponChosenLabel">MP5</strong></div>
+        <button id="btnStartWithWeapon" class="play-btn" type="button" style="padding:11px 22px;font-size:15px;">⚔️ Empezar Ahora</button>
+      </div>
+    </div>
+  </div>
+
   <!-- START SCREEN: MODE SELECTION (SHOWN AFTER ALIAS REGISTRATION) -->
   <div id="startScreen" class="hidden">
     <div class="start-card">
@@ -536,7 +607,7 @@
       </div>
       <div class="lobby-cta-group">
         <button id="btnReady" class="ready-btn" type="button">✋ Preparado</button>
-        <button id="btnPlay" class="play-btn" type="button">¡Caer en El Pueblo!</button>
+        <button id="btnPlay" class="play-btn" type="button">⚔️ Elegir Arma y Jugar</button>
       </div>
     </div>
   </div>
@@ -640,7 +711,7 @@
     import * as THREE from "./vendor/three.module.js";
     import { createVillageTextures } from "./textures.js";
     import { buildElPuebloWorld } from "./world.js";
-    import { CHARACTERS, WEAPONS, drawCartoonCharacter, drawRealisticWeapon } from "./stickers.js";
+    import { CHARACTERS, WEAPONS, STARTER_WEAPON_IDS, drawCartoonCharacter, drawRealisticWeapon } from "./stickers.js";
     import { OnlineRoom } from "./net.js";
 
     const BOT_NAMES = ["BodoqueTV", "Guaripolo_31", "Huachimingo", "CerdoClima", "AngelinaPro", "TungTungSahur", "Cheemsito", "BlueyTactico", "PorkyPro", "CapyChill", "ElPepe_99", "PikaRayo", "TogepiPro"];
@@ -696,14 +767,22 @@
         const id = weapon && weapon.id ? weapon.id : "M4A1";
         const jitter = 0.94 + Math.random() * 0.12; // Natural shot-to-shot acoustic variation
 
-        // Weapon-specific ballistic acoustic profiles
-        const prof = id === "AWM"
-          ? { crackFreq: 2100, bodyFreq: 520, bodyDur: 0.24, tailDur: 0.68, subStart: 165, subEnd: 26, subDur: 0.26, subGain: 0.95, bodyGain: 1.05, crackGain: 1.0, tailGain: 0.42, boltDelay: 0.035, boltFreq: 3100 }
-          : id === "M1887"
-          ? { crackFreq: 1750, bodyFreq: 420, bodyDur: 0.22, tailDur: 0.50, subStart: 155, subEnd: 30, subDur: 0.22, subGain: 1.0,  bodyGain: 1.1,  crackGain: 0.95, tailGain: 0.36, boltDelay: 0.055, boltFreq: 2400 }
-          : id === "MP40"
-          ? { crackFreq: 2800, bodyFreq: 1050, bodyDur: 0.08, tailDur: 0.20, subStart: 235, subEnd: 68, subDur: 0.075, subGain: 0.62, bodyGain: 0.72, crackGain: 0.85, tailGain: 0.18, boltDelay: 0.018, boltFreq: 4400 }
-          : { crackFreq: 2400, bodyFreq: 780,  bodyDur: 0.125, tailDur: 0.34, subStart: 195, subEnd: 46, subDur: 0.11, subGain: 0.8,  bodyGain: 0.9,  crackGain: 0.92, tailGain: 0.26, boltDelay: 0.022, boltFreq: 3800 };
+        // Weapon-specific authentic ballistic acoustic profiles
+        const PROFILES = {
+          MP5:  { crackFreq: 2650, bodyFreq: 960,  bodyDur: 0.085, tailDur: 0.22, subStart: 225, subEnd: 64, subDur: 0.075, subGain: 0.68, bodyGain: 0.78, crackGain: 0.88, tailGain: 0.20, boltDelay: 0.016, boltFreq: 4100 },
+          AK47: { crackFreq: 1950, bodyFreq: 490,  bodyDur: 0.165, tailDur: 0.42, subStart: 175, subEnd: 36, subDur: 0.155, subGain: 0.96, bodyGain: 1.05, crackGain: 0.95, tailGain: 0.34, boltDelay: 0.028, boltFreq: 2650 },
+          M16:  { crackFreq: 2950, bodyFreq: 860,  bodyDur: 0.135, tailDur: 0.38, subStart: 205, subEnd: 48, subDur: 0.120, subGain: 0.84, bodyGain: 0.94, crackGain: 1.02, tailGain: 0.30, boltDelay: 0.021, boltFreq: 4300 },
+          UZI:  { crackFreq: 3150, bodyFreq: 1220, bodyDur: 0.068, tailDur: 0.18, subStart: 255, subEnd: 78, subDur: 0.060, subGain: 0.56, bodyGain: 0.68, crackGain: 0.86, tailGain: 0.16, boltDelay: 0.014, boltFreq: 4900 },
+          AR15: { crackFreq: 2700, bodyFreq: 820,  bodyDur: 0.120, tailDur: 0.34, subStart: 200, subEnd: 46, subDur: 0.110, subGain: 0.80, bodyGain: 0.90, crackGain: 0.95, tailGain: 0.27, boltDelay: 0.022, boltFreq: 3900 },
+          SCAR: { crackFreq: 1850, bodyFreq: 440,  bodyDur: 0.185, tailDur: 0.46, subStart: 162, subEnd: 32, subDur: 0.175, subGain: 1.00, bodyGain: 1.08, crackGain: 0.96, tailGain: 0.38, boltDelay: 0.032, boltFreq: 2450 },
+          P90:  { crackFreq: 3300, bodyFreq: 1120, bodyDur: 0.080, tailDur: 0.24, subStart: 240, subEnd: 70, subDur: 0.072, subGain: 0.66, bodyGain: 0.78, crackGain: 0.94, tailGain: 0.21, boltDelay: 0.015, boltFreq: 4600 },
+          AUG:  { crackFreq: 2550, bodyFreq: 760,  bodyDur: 0.115, tailDur: 0.32, subStart: 210, subEnd: 50, subDur: 0.105, subGain: 0.78, bodyGain: 0.88, crackGain: 0.90, tailGain: 0.25, boltDelay: 0.020, boltFreq: 3600 },
+          AWM:  { crackFreq: 2100, bodyFreq: 520,  bodyDur: 0.240, tailDur: 0.68, subStart: 165, subEnd: 26, subDur: 0.260, subGain: 0.95, bodyGain: 1.05, crackGain: 1.00, tailGain: 0.42, boltDelay: 0.035, boltFreq: 3100 },
+          M1887:{ crackFreq: 1750, bodyFreq: 420,  bodyDur: 0.220, tailDur: 0.50, subStart: 155, subEnd: 30, subDur: 0.220, subGain: 1.00, bodyGain: 1.10, crackGain: 0.95, tailGain: 0.36, boltDelay: 0.055, boltFreq: 2400 },
+          MP40: { crackFreq: 2800, bodyFreq: 1050, bodyDur: 0.080, tailDur: 0.20, subStart: 235, subEnd: 68, subDur: 0.075, subGain: 0.62, bodyGain: 0.72, crackGain: 0.85, tailGain: 0.18, boltDelay: 0.018, boltFreq: 4400 },
+          M4A1: { crackFreq: 2400, bodyFreq: 780,  bodyDur: 0.125, tailDur: 0.34, subStart: 195, subEnd: 46, subDur: 0.110, subGain: 0.80, bodyGain: 0.90, crackGain: 0.92, tailGain: 0.26, boltDelay: 0.022, boltFreq: 3800 }
+        };
+        const prof = PROFILES[id] || PROFILES.AR15;
 
         const shotBus = this.ctx.createGain();
         shotBus.gain.setValueAtTime(Math.min(1.15, vol * 1.65), now);
@@ -1005,6 +1084,99 @@
     const damageFlashEl = document.getElementById("damageFlash");
 
     let selectedCharIdx = 0;
+    let selectedStarterWeaponId = localStorage.getItem("toonfire_starter_weapon") || "MP5";
+    if (!WEAPONS[selectedStarterWeaponId]) selectedStarterWeaponId = "MP5";
+    const weaponSelectModalEl = document.getElementById("weaponSelectModal");
+    const weaponSelectGridEl = document.getElementById("weaponSelectGrid");
+    const weaponTimerSecEl = document.getElementById("weaponTimerSec");
+    const weaponProgressFillEl = document.getElementById("weaponProgressFill");
+    const weaponChosenLabelEl = document.getElementById("weaponChosenLabel");
+    let weaponSelectTimer = null, weaponSelectDeadline = 0;
+
+    function cancelWeaponSelect() {
+      if (weaponSelectTimer) { clearInterval(weaponSelectTimer); weaponSelectTimer = null; }
+      weaponSelectModalEl.classList.remove("active");
+    }
+
+    function renderWeaponSelectGrid() {
+      weaponSelectGridEl.innerHTML = "";
+      STARTER_WEAPON_IDS.forEach((wid) => {
+        const w = WEAPONS[wid];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wselect-item" + (wid === selectedStarterWeaponId ? " selected" : "");
+
+        const imgWrap = document.createElement("div");
+        imgWrap.className = "wselect-img-wrap";
+        const img = document.createElement("img");
+        img.src = w.sprite;
+        img.alt = w.name;
+        imgWrap.appendChild(img);
+
+        const nameRow = document.createElement("div");
+        nameRow.className = "wselect-name-row";
+        const nSpan = document.createElement("span");
+        nSpan.className = "wselect-name";
+        nSpan.textContent = w.name;
+        const rSpan = document.createElement("span");
+        rSpan.className = "wselect-role";
+        rSpan.textContent = w.roleEs;
+        nameRow.append(nSpan, rSpan);
+
+        const badges = document.createElement("div");
+        badges.className = "wselect-badges";
+        const moveChip = document.createElement("span");
+        moveChip.className = "wstat-chip " + (w.movePct > 0 ? "pos" : w.movePct < 0 ? "neg" : "neu");
+        moveChip.textContent = w.movePct > 0 ? `⚡ +${w.movePct}% Mov.` : w.movePct < 0 ? `🐢 ${w.movePct}% Mov.` : "⚖️ Mov. Base";
+        const dmgChip = document.createElement("span");
+        dmgChip.className = "wstat-chip " + (w.dmgBonusPct > 0 ? "pos" : w.dmgBonusPct < 0 ? "neg" : "neu");
+        dmgChip.textContent = w.dmgBonusPct > 0 ? `💥 +${w.dmgBonusPct}% Daño` : w.dmgBonusPct < 0 ? `🔻 ${w.dmgBonusPct}% Daño` : "🎯 Daño Base";
+        badges.append(moveChip, dmgChip);
+
+        btn.append(imgWrap, nameRow, badges);
+        btn.addEventListener("click", () => {
+          sound.init();
+          selectedStarterWeaponId = wid;
+          localStorage.setItem("toonfire_starter_weapon", wid);
+          weaponChosenLabelEl.textContent = `${w.name} (${w.roleEs})`;
+          renderWeaponSelectGrid();
+          sound.playShot(w, 0.24);
+        });
+        weaponSelectGridEl.appendChild(btn);
+      });
+      const selW = WEAPONS[selectedStarterWeaponId] || WEAPONS.MP5;
+      weaponChosenLabelEl.textContent = `${selW.name} (${selW.roleEs})`;
+    }
+
+    function openWeaponSelectCountdown() {
+      sound.init();
+      cancelWeaponSelect();
+      lobbyEl.classList.add("hidden");
+      endModalEl.classList.remove("active");
+      startScreenEl.classList.add("hidden");
+      renderWeaponSelectGrid();
+      weaponSelectModalEl.classList.add("active");
+      const totalMs = 10000;
+      weaponSelectDeadline = performance.now() + totalMs;
+      weaponTimerSecEl.textContent = "10";
+      weaponProgressFillEl.style.width = "100%";
+
+      weaponSelectTimer = setInterval(() => {
+        const remMs = Math.max(0, weaponSelectDeadline - performance.now());
+        weaponTimerSecEl.textContent = String(Math.ceil(remMs / 1000));
+        weaponProgressFillEl.style.width = ((remMs / totalMs) * 100).toFixed(1) + "%";
+        if (remMs <= 0) {
+          cancelWeaponSelect();
+          startMatch();
+        }
+      }, 100);
+    }
+
+    document.getElementById("btnStartWithWeapon").addEventListener("click", () => {
+      requestGameFullscreen();
+      cancelWeaponSelect();
+      startMatch();
+    });
     function renderCharacterGrid() {
       charGridEl.innerHTML = "";
       CHARACTERS.forEach((c, idx) => {
@@ -1032,7 +1204,7 @@
         pCtx.fillStyle = "rgba(251, 191, 36, 0.22)";
         pCtx.beginPath(); pCtx.ellipse(165, 192, 74, 18, 0, 0, Math.PI * 2); pCtx.fill();
         pCtx.strokeStyle = "rgba(251, 191, 36, 0.65)"; pCtx.lineWidth = 2; pCtx.stroke();
-        drawCartoonCharacter(pCtx, CHARACTERS[selectedCharIdx], 155, 190, 68, lobbyAnimT, { weapon: WEAPONS.M4A1, showBackpack: true, facing: 1 });
+        drawCartoonCharacter(pCtx, CHARACTERS[selectedCharIdx], 155, 190, 68, lobbyAnimT, { weapon: WEAPONS[selectedStarterWeaponId] || WEAPONS.MP5, showBackpack: true, facing: 1 });
       }
       requestAnimationFrame(renderLobbyPreview);
     }
@@ -1416,7 +1588,7 @@
         lobbyModeBadgeEl.textContent = `👤 ${playerAlias} • 🤖 Sala con Bots`;
         onlineRosterBarEl.classList.remove("active");
         btnReadyEl.classList.remove("active");
-        btnPlayEl.textContent = "¡Caer en El Pueblo!";
+        btnPlayEl.textContent = "⚔️ Elegir Arma y Jugar";
       }
     }
 
@@ -1644,6 +1816,7 @@
 
     function goToStartScreen() {
       disconnectOnlineRoom();
+      cancelWeaponSelect();
       gameRunning = false;
       victoryDanceActive = false;
       danceBannerEl.classList.remove("active");
@@ -1661,13 +1834,39 @@
 
     function startMatch() {
       sound.init();
+      cancelWeaponSelect();
       clearDynamicEntities();
       clearRemoteSprites();
 
       const c = CHARACTERS[selectedCharIdx];
       const maxHp = 100 + (c.hpBonus || 0);
-      let spawnX = -14, spawnZ = -32, spawnYaw = 0.48;
-      if (gameMode === "online") {
+      const starterWep = WEAPONS[selectedStarterWeaponId] ? selectedStarterWeaponId : "MP5";
+
+      // Helper: pick an unobstructed ground point on the perimeter circle
+      const PERIMETER_R = 80;
+      const getPerimeterSpawn = (angle) => {
+        let r = PERIMETER_R;
+        let sx = Math.cos(angle) * r, sz = Math.sin(angle) * r;
+        while (collidesAnyBox(sx, sz, 2.0) && r > 58) {
+          r -= 2.5;
+          sx = Math.cos(angle) * r;
+          sz = Math.sin(angle) * r;
+        }
+        return { x: sx, z: sz, yaw: Math.atan2(-sx, -sz) };
+      };
+
+      const totalCombatants = 12;
+      const perimeterBaseAngle = Math.random() * Math.PI * 2;
+      const playerSlotIdx = Math.floor(Math.random() * totalCombatants);
+
+      let spawnX = -14, spawnZ = -32, spawnYaw = 0.48, spawnY = 42, useParachute = true;
+      if (gameMode === "bots") {
+        // Sala con Bots: all 12 players spawn on the ground evenly spaced around the map perimeter!
+        const pAng = perimeterBaseAngle + (playerSlotIdx / totalCombatants) * Math.PI * 2;
+        const ps = getPerimeterSpawn(pAng);
+        spawnX = ps.x; spawnZ = ps.z; spawnYaw = ps.yaw;
+        spawnY = 0; useParachute = false;
+      } else {
         let tries = 0;
         do {
           const ang = Math.random() * Math.PI * 2, r = 14 + Math.random() * 34;
@@ -1678,31 +1877,34 @@
 
       player = {
         name: playerAlias || c.name, charDef: c,
-        x: spawnX, y: 42, z: spawnZ, vy: 0, yaw: spawnYaw, pitch: -0.14,
+        x: spawnX, y: spawnY, z: spawnZ, vy: 0, yaw: spawnYaw, pitch: -0.06,
         hp: maxHp, maxHp, armor: 40 + (c.armorBonus || 0), maxArmor: 100, medkits: 1 + (c.medkitBonus || 0),
-        weapons: [createWeaponState("M4A1"), createWeaponState("M1887")], activeSlot: 0,
+        weapons: [createWeaponState(starterWep)], activeSlot: 0,
         fireCooldown: 0, reloadTimer: 0, medkitTimer: 0, muzzleFlash: 0,
-        aiming: false, crouching: false, parachute: true, animPhase: 0, facing: 1,
+        aiming: false, crouching: false, parachute: useParachute, animPhase: 0, facing: 1,
         kills: 0, damageDealt: 0, damageTaken: 0, alive: true, fireBlip: 0,
         visual: createStickerSprite()
       };
 
       bots = [];
-      const weaponKeys = ["M4A1", "MP40", "M1887", "AWM"];
+      const lootWeaponKeys = [...STARTER_WEAPON_IDS, "M1887", "AWM"];
       if (gameMode === "bots") {
-        for (let i = 0; i < 11; i++) {
-          let bx, bz, tries = 0;
-          do { const ang = (i / 11) * Math.PI * 2 + (Math.random() - 0.5) * 0.4, r = 22 + Math.random() * 62; bx = Math.cos(ang) * r; bz = Math.sin(ang) * r; tries++; } while (collidesAnyBox(bx, bz, 2.2) && tries < 20);
+        let botIdx = 0;
+        for (let slot = 0; slot < totalCombatants; slot++) {
+          if (slot === playerSlotIdx) continue;
+          const bAng = perimeterBaseAngle + (slot / totalCombatants) * Math.PI * 2;
+          const bs = getPerimeterSpawn(bAng);
           const bot = {
-            id: i, name: BOT_NAMES[i % BOT_NAMES.length], charDef: CHARACTERS[(selectedCharIdx + 1 + i) % CHARACTERS.length],
-            x: bx, y: 34 + Math.random() * 14, z: bz, vy: 0, yaw: Math.random() * Math.PI * 2,
-            hp: 90, maxHp: 90, weaponId: weaponKeys[i % weaponKeys.length],
-            fireCooldown: 0.8 + Math.random() * 1.2, muzzleFlash: 0, parachute: true,
+            id: botIdx, name: BOT_NAMES[botIdx % BOT_NAMES.length], charDef: CHARACTERS[(selectedCharIdx + 1 + botIdx) % CHARACTERS.length],
+            x: bs.x, y: 0, z: bs.z, vy: 0, yaw: bs.yaw,
+            hp: 90, maxHp: 90, weaponId: STARTER_WEAPON_IDS[botIdx % STARTER_WEAPON_IDS.length],
+            fireCooldown: 0.9 + Math.random() * 1.2, muzzleFlash: 0, parachute: false,
             animPhase: Math.random() * 6, alive: true, strafeDir: Math.random() < 0.5 ? -1 : 1,
-            aiTimer: 1 + Math.random() * 2, goalX: bx, goalZ: bz, fireBlip: 0,
+            aiTimer: 1 + Math.random() * 2, goalX: bs.x * 0.55, goalZ: bs.z * 0.55, fireBlip: 0,
             visual: createStickerSprite()
           };
           bots.push(bot);
+          botIdx++;
         }
       } else {
         // Re-create sprites for already-connected remote players in this room
@@ -1719,7 +1921,7 @@
         let lx, lz, tries = 0;
         do { const ang = Math.random() * Math.PI * 2, r = 6 + Math.random() * 72; lx = Math.cos(ang) * r; lz = Math.sin(ang) * r; tries++; } while (collidesAnyBox(lx, lz, 2.2) && tries < 25);
         const roll = Math.random();
-        const item = roll < 0.48 ? { x: lx, z: lz, kind: "weapon", weaponId: weaponKeys[i % weaponKeys.length], bobPhase: Math.random() * 6 }
+        const item = roll < 0.48 ? { x: lx, z: lz, kind: "weapon", weaponId: lootWeaponKeys[i % lootWeaponKeys.length], bobPhase: Math.random() * 6 }
                    : roll < 0.76 ? { x: lx, z: lz, kind: "medkit", bobPhase: Math.random() * 6 }
                    : { x: lx, z: lz, kind: "armor", bobPhase: Math.random() * 6 };
         item.visual = createLootVisual(item);
@@ -1743,7 +1945,7 @@
           ? `🌐 SALA ${onlineRoomCode} • ¡${others + 1} JUGADORES EN EL PUEBLO!`
           : `🌐 SALA ${onlineRoomCode} LISTA • ESPERANDO OTROS JUGADORES`, 4.0);
       } else {
-        showBanner("🪂 ¡CAYENDO SOBRE EL PUEBLO! DIRIGE TU PARACAÍDAS", 3.5);
+        showBanner(`⚔️ ¡PERÍMETRO DE EL PUEBLO! ARMADO CON ${WEAPONS[starterWep].name}`, 3.5);
       }
     }
 
@@ -1884,8 +2086,8 @@
     bindTapBtn(document.getElementById("btnCrouch"), () => { if (player) player.crouching = !player.crouching; });
     bindTapBtn(document.getElementById("btnReload"), () => startReload());
     bindTapBtn(btnMedkit, () => useMedkit());
-    document.getElementById("btnPlay").addEventListener("click", () => { requestGameFullscreen(); localReady = false; cancelReadyCountdown(); startMatch(); });
-    document.getElementById("btnPlayAgain").addEventListener("click", () => { requestGameFullscreen(); startMatch(); });
+    document.getElementById("btnPlay").addEventListener("click", () => { requestGameFullscreen(); localReady = false; cancelReadyCountdown(); openWeaponSelectCountdown(); });
+    document.getElementById("btnPlayAgain").addEventListener("click", () => { requestGameFullscreen(); openWeaponSelectCountdown(); });
     document.getElementById("btnLobbyAgain").addEventListener("click", returnToLobby);
     document.getElementById("btnExitLobby").addEventListener("click", returnToLobby);
 
@@ -1893,7 +2095,7 @@
     document.getElementById("btnMuteLobby").addEventListener("click", () => { sound.toggleMute(); syncMuteButtons(); });
     document.getElementById("btnMuteHud").addEventListener("click", () => { sound.toggleMute(); syncMuteButtons(); });
     function returnToLobby() {
-      gameRunning = false; victoryDanceActive = false; localReady = false; cancelReadyCountdown();
+      gameRunning = false; victoryDanceActive = false; localReady = false; cancelReadyCountdown(); cancelWeaponSelect();
       input.firing = false; input.aimX = input.aimY = input.fireAimX = input.fireAimY = 0;
       if (gameMode === "online" && netRoom) {
         sendLobbyPresenceNow();
@@ -2275,7 +2477,8 @@
       else if (player.aiming || input.firing) player.facing = 1;
 
       const sinY = Math.sin(player.yaw), cosY = Math.cos(player.yaw);
-      const baseSpeed = (player.parachute ? 13.5 : player.crouching ? 4.6 : player.aiming ? 5.2 : 9.2) * (player.charDef.speedMult || 1.0);
+      const wepMoveMult = (getCurrentWeapon() && getCurrentWeapon().moveMult) ? getCurrentWeapon().moveMult : 1.0;
+      const baseSpeed = (player.parachute ? 13.5 : player.crouching ? 4.6 : player.aiming ? 5.2 : 9.2) * (player.charDef.speedMult || 1.0) * wepMoveMult;
       player.x += (sinY * my - cosY * mx) * baseSpeed * dt;
       player.z += (cosY * my + sinY * mx) * baseSpeed * dt;
       if (mLen > 0.1 && !player.parachute) player.animPhase += dt * (player.crouching ? 7 : 12);

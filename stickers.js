@@ -16,12 +16,34 @@ export const CHARACTERS = [
   { id: "togepi", name: "Togepi", emoji: "🥚", role: "Pokémon", tag: "Huevito tejido lleno de buena suerte", perk: "🥚 +20 Escudo y +1 Botiquín", speedMult: 1.02, armorBonus: 20, medkitBonus: 1, bodyColor: "#fef3c7", headColor: "#fde68a", accentColor: "#ef4444", legsColor: "#d97706" }
 ];
 
+export const STARTER_WEAPON_IDS = ["MP5", "AK47", "M16", "UZI", "AR15", "SCAR", "P90", "AUG"];
+
 export const WEAPONS = {
-  M4A1: { id: "M4A1", name: "M4A1", roleEs: "Rifle", descEs: "Equilibrado a media distancia", damage: 21, headMult: 2.0, fireRate: 0.125, magSize: 30, reloadTime: 1.65, spread: 0.024, adsSpread: 0.008, pellets: 1, range: 135, zoom: 1.65, sniper: false, pitch: 1.0 },
-  MP40: { id: "MP40", name: "MP40", roleEs: "Subfusil", descEs: "Disparo súper rápido de cerca", damage: 14, headMult: 1.85, fireRate: 0.078, magSize: 28, reloadTime: 1.4, spread: 0.042, adsSpread: 0.02, pellets: 1, range: 80, zoom: 1.45, sniper: false, pitch: 1.45 },
-  M1887: { id: "M1887", name: "M1887", roleEs: "Escopeta", descEs: "Gran daño de cerca (7 perdigones)", damage: 14, headMult: 1.6, fireRate: 0.58, magSize: 2, reloadTime: 1.7, spread: 0.095, adsSpread: 0.065, pellets: 7, range: 48, zoom: 1.3, sniper: false, pitch: 0.55 },
-  AWM: { id: "AWM", name: "AWM", roleEs: "Sniper", descEs: "Francotirador letal (usa MIRA x4)", damage: 78, headMult: 2.2, fireRate: 1.15, magSize: 5, reloadTime: 2.2, spread: 0.045, adsSpread: 0.002, pellets: 1, range: 200, zoom: 3.9, sniper: true, pitch: 0.42 }
+  MP5:  { id: "MP5",  name: "MP5",     roleEs: "Subfusil 9mm",  descEs: "Ágil y preciso (+10% movilidad)",              damage: 20,   headMult: 1.9,  fireRate: 0.088, magSize: 30, reloadTime: 1.45, spread: 0.030, adsSpread: 0.012, pellets: 1, range: 95,  zoom: 1.50, sniper: false, pitch: 1.35, moveMult: 1.10, dmgBonusPct: 0,   movePct: 10,  sprite: "./assets/weapon_mp5.png",  lenScale: 0.84, gripX: 0.36, gripY: 0.48, muzzleY: 0.25 },
+  AK47: { id: "AK47", name: "AK-47",   roleEs: "Rifle 7.62mm",  descEs: "Pegada brutal (+20% daño, -5% movilidad)",     damage: 24,   headMult: 2.05, fireRate: 0.135, magSize: 30, reloadTime: 1.75, spread: 0.032, adsSpread: 0.011, pellets: 1, range: 145, zoom: 1.65, sniper: false, pitch: 0.78, moveMult: 0.95, dmgBonusPct: 20,  movePct: -5,  sprite: "./assets/weapon_ak47.png", lenScale: 1.12, gripX: 0.32, gripY: 0.46, muzzleY: 0.24 },
+  M16:  { id: "M16",  name: "M16",     roleEs: "Rifle Largo",   descEs: "Máximo daño (+22% daño, -7% movilidad)",       damage: 24.4, headMult: 2.1,  fireRate: 0.128, magSize: 30, reloadTime: 1.70, spread: 0.022, adsSpread: 0.007, pellets: 1, range: 160, zoom: 1.75, sniper: false, pitch: 1.05, moveMult: 0.93, dmgBonusPct: 22,  movePct: -7,  sprite: "./assets/weapon_m16.png",  lenScale: 1.20, gripX: 0.36, gripY: 0.52, muzzleY: 0.36 },
+  UZI:  { id: "UZI",  name: "UZI",     roleEs: "Micro SMG",     descEs: "Ultraligera (+12% movilidad, -5% daño)",       damage: 19,   headMult: 1.8,  fireRate: 0.072, magSize: 32, reloadTime: 1.30, spread: 0.044, adsSpread: 0.022, pellets: 1, range: 75,  zoom: 1.35, sniper: false, pitch: 1.65, moveMult: 1.12, dmgBonusPct: -5,  movePct: 12,  sprite: "./assets/weapon_uzi.png",  lenScale: 0.64, gripX: 0.40, gripY: 0.54, muzzleY: 0.28 },
+  AR15: { id: "AR15", name: "AR-15",   roleEs: "Carabina",      descEs: "Equilibrada con mira (+5% daño)",              damage: 21,   headMult: 2.0,  fireRate: 0.118, magSize: 30, reloadTime: 1.55, spread: 0.021, adsSpread: 0.006, pellets: 1, range: 155, zoom: 2.10, sniper: false, pitch: 1.08, moveMult: 1.00, dmgBonusPct: 5,   movePct: 0,   sprite: "./assets/weapon_ar15.png", lenScale: 1.06, gripX: 0.35, gripY: 0.56, muzzleY: 0.40 },
+  SCAR: { id: "SCAR", name: "FN SCAR", roleEs: "Rifle Táctico", descEs: "Potente 7.62 NATO (+10% daño, -5% movilidad)", damage: 22,   headMult: 2.05, fireRate: 0.125, magSize: 25, reloadTime: 1.70, spread: 0.024, adsSpread: 0.008, pellets: 1, range: 155, zoom: 1.75, sniper: false, pitch: 0.84, moveMult: 0.95, dmgBonusPct: 10,  movePct: -5,  sprite: "./assets/weapon_scar.png", lenScale: 1.14, gripX: 0.36, gripY: 0.50, muzzleY: 0.35 },
+  P90:  { id: "P90",  name: "P90",     roleEs: "PDW 50 Balas",  descEs: "Gran cargador (+10% daño, -5% movilidad)",     damage: 22,   headMult: 1.9,  fireRate: 0.082, magSize: 50, reloadTime: 1.85, spread: 0.034, adsSpread: 0.015, pellets: 1, range: 105, zoom: 1.55, sniper: false, pitch: 1.48, moveMult: 0.95, dmgBonusPct: 10,  movePct: -5,  sprite: "./assets/weapon_p90.png",  lenScale: 0.78, gripX: 0.48, gripY: 0.54, muzzleY: 0.46 },
+  AUG:  { id: "AUG",  name: "AUG",     roleEs: "Bullpup",       descEs: "Súper veloz (+15% movilidad, -7% daño)",       damage: 18.6, headMult: 1.95, fireRate: 0.095, magSize: 30, reloadTime: 1.50, spread: 0.023, adsSpread: 0.007, pellets: 1, range: 145, zoom: 2.00, sniper: false, pitch: 1.18, moveMult: 1.15, dmgBonusPct: -7,  movePct: 15,  sprite: "./assets/weapon_aug.png",  lenScale: 0.98, gripX: 0.42, gripY: 0.52, muzzleY: 0.44 },
+  M4A1: { id: "M4A1", name: "M4A1",    roleEs: "Rifle",         descEs: "Equilibrado a media distancia",                damage: 21,   headMult: 2.0,  fireRate: 0.125, magSize: 30, reloadTime: 1.65, spread: 0.024, adsSpread: 0.008, pellets: 1, range: 135, zoom: 1.65, sniper: false, pitch: 1.0,  moveMult: 1.0 },
+  MP40: { id: "MP40", name: "MP40",    roleEs: "Subfusil",      descEs: "Disparo súper rápido de cerca",                damage: 14,   headMult: 1.85, fireRate: 0.078, magSize: 28, reloadTime: 1.4,  spread: 0.042, adsSpread: 0.02,  pellets: 1, range: 80,  zoom: 1.45, sniper: false, pitch: 1.45, moveMult: 1.06 },
+  M1887:{ id: "M1887",name: "M1887",   roleEs: "Escopeta",      descEs: "Gran daño de cerca (7 perdigones)",            damage: 14,   headMult: 1.6,  fireRate: 0.58,  magSize: 2,  reloadTime: 1.7,  spread: 0.095, adsSpread: 0.065, pellets: 7, range: 48,  zoom: 1.3,  sniper: false, pitch: 0.55, moveMult: 1.0 },
+  AWM:  { id: "AWM",  name: "AWM",     roleEs: "Sniper",        descEs: "Francotirador letal (usa MIRA x4)",            damage: 78,   headMult: 2.2,  fireRate: 1.15,  magSize: 5,  reloadTime: 2.2,  spread: 0.045, adsSpread: 0.002, pellets: 1, range: 200, zoom: 3.9,  sniper: true,  pitch: 0.42, moveMult: 0.92 }
 };
+
+// Preload transparent PNG sprites for the 8 realistic weapons
+export const WEAPON_SPRITES = {};
+STARTER_WEAPON_IDS.forEach((wid) => {
+  const wDef = WEAPONS[wid];
+  if (!wDef || !wDef.sprite) return;
+  const img = new Image();
+  const entry = { ready: false, img };
+  img.onload = () => { entry.ready = true; };
+  img.src = wDef.sprite;
+  WEAPON_SPRITES[wid] = entry;
+});
 
 function roundRect(g, x, y, w, h, r) {
   r = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
@@ -144,8 +166,37 @@ const PARACHUTE_ASSET = { ready: false, w: 237, h: 340, img: null };
 })();
 
 export function drawRealisticWeapon(g, weapon, x, y, u, muzzleFlash = 0) {
+  if (!weapon) return;
   g.save();
   g.translate(x, y);
+
+  // Render real proportional weapon PNG if available
+  const spr = WEAPON_SPRITES[weapon.id];
+  if (spr && spr.ready && spr.img && spr.img.naturalWidth > 0) {
+    const drawW = u * 9.8 * (weapon.lenScale || 1.0);
+    const drawH = drawW * (spr.img.naturalHeight / spr.img.naturalWidth);
+    const gx = weapon.gripX ?? 0.36;
+    const gy = weapon.gripY ?? 0.50;
+    const ox = -drawW * gx;
+    const oy = -drawH * gy;
+    g.save();
+    g.shadowColor = "rgba(0, 0, 0, 0.45)";
+    g.shadowBlur = Math.max(1.5, u * 0.45);
+    g.shadowOffsetY = Math.max(1, u * 0.18);
+    g.drawImage(spr.img, ox, oy, drawW, drawH);
+    g.restore();
+
+    if (muzzleFlash > 0) {
+      const muzzleX = ox + drawW * 1.01;
+      const muzzleY = oy + drawH * (weapon.muzzleY ?? 0.32);
+      g.fillStyle = "rgba(254, 240, 138, 0.95)";
+      g.beginPath(); g.moveTo(muzzleX, muzzleY - u * 0.95); g.lineTo(muzzleX + u * 2.4, muzzleY); g.lineTo(muzzleX, muzzleY + u * 0.95); g.lineTo(muzzleX - u * 0.3, muzzleY); g.closePath(); g.fill();
+      g.fillStyle = "#f97316"; g.beginPath(); g.arc(muzzleX + u * 0.32, muzzleY, u * 0.56, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+    return;
+  }
+
   g.lineJoin = "round"; g.lineCap = "round";
   const lw = Math.max(1, u * 0.12);
   g.lineWidth = lw; g.strokeStyle = "#090d16";
