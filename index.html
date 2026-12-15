@@ -167,6 +167,36 @@
     .wselect-chosen { font-size: 13px; color: #cbd5e1; font-weight: 700; }
     .wselect-chosen strong { color: var(--gold-bright); font-weight: 900; }
 
+    /* ================= 5s MAP PAN + 3s COUNTDOWN INTRO ================= */
+    #introOverlay {
+      position: fixed; inset: 0; z-index: 29; display: none; pointer-events: none;
+      flex-direction: column; align-items: center; justify-content: space-between;
+      padding: max(22px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+    }
+    #introOverlay.active { display: flex; }
+    .intro-pan-pill {
+      background: rgba(10, 15, 26, 0.84); border: 1.5px solid rgba(251, 191, 36, 0.65);
+      color: var(--gold-bright); border-radius: 999px; padding: 8px 20px;
+      font-size: clamp(13px, 3vw, 16px); font-weight: 900; letter-spacing: 1px; text-transform: uppercase;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px);
+    }
+    .intro-countdown-num {
+      font-size: clamp(78px, 18vw, 136px); font-weight: 900; color: #fef08a;
+      text-shadow: 0 6px 0 #b45309, 0 0 38px rgba(251, 191, 36, 0.75);
+      line-height: 1; display: none; animation: countPop 0.9s ease-out;
+    }
+    .intro-countdown-num.show { display: block; }
+    @keyframes countPop {
+      0% { transform: scale(1.6); opacity: 0.2; }
+      28% { transform: scale(0.96); opacity: 1; }
+      100% { transform: scale(1.0); opacity: 1; }
+    }
+    .intro-pan-bar-wrap {
+      width: min(320px, 76vw); height: 7px; background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px; overflow: hidden;
+    }
+    .intro-pan-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #38bdf8, #fbbf24); }
+
     .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 520px) { .mode-grid { grid-template-columns: 1fr; } }
     .mode-card {
@@ -497,6 +527,13 @@
   <div id="danceBanner" aria-live="polite">
     <div class="dance-pill">🕺 ¡BAILE VIRAL DE VICTORIA! 🔥</div>
     <div id="danceSubText" class="dance-sub">Celebrando el triunfo...</div>
+  </div>
+
+  <!-- 5s MAP PAN + 3s COUNTDOWN INTRO OVERLAY -->
+  <div id="introOverlay" aria-live="polite">
+    <div id="introPanPill" class="intro-pan-pill">🗺️ Reconociendo El Pueblo...</div>
+    <div id="introCountdownNum" class="intro-countdown-num">3</div>
+    <div id="introPanBarWrap" class="intro-pan-bar-wrap"><div id="introPanBarFill" class="intro-pan-bar-fill"></div></div>
   </div>
 
   <!-- 10-SECOND STARTING WEAPON SELECTION OVERLAY -->
@@ -884,6 +921,17 @@
           osc.connect(g); g.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.36);
         });
       }
+      playCountdownBeep(isGo = false) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+        osc.type = isGo ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(isGo ? 987.77 : 587.33, now);
+        if (isGo) osc.frequency.exponentialRampToValueAtTime(1318.5, now + 0.18);
+        g.gain.setValueAtTime(isGo ? 0.22 : 0.16, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + (isGo ? 0.32 : 0.16));
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + (isGo ? 0.34 : 0.18));
+      }
       playVictoryDanceMusic(durationSec = 5.0) {
         if (this.muted || !this.ctx) return;
         const start = this.ctx.currentTime + 0.03;
@@ -1267,6 +1315,14 @@
     let victoryDanceActive = false, victoryDanceElapsed = 0;
     const VICTORY_DANCE_DURATION = 5.0;
     let victoryDanceBaseYaw = 0, victoryDanceConfettiAccum = 0;
+    let introPhase = "none", introElapsed = 0, introLastBeepSec = 0, introPanStartAngle = 0;
+    const INTRO_PAN_DURATION = 5.0, INTRO_COUNTDOWN_DURATION = 3.0;
+    let onlineMatchHadOpponents = false;
+    const introOverlayEl = document.getElementById("introOverlay");
+    const introPanPillEl = document.getElementById("introPanPill");
+    const introCountdownNumEl = document.getElementById("introCountdownNum");
+    const introPanBarWrapEl = document.getElementById("introPanBarWrap");
+    const introPanBarFillEl = document.getElementById("introPanBarFill");
 
     function createWeaponState(id) { const w = WEAPONS[id]; return { id, ammo: w.magSize, reserve: w.magSize * 4 }; }
     function showBanner(text, duration = 2.6) { bannerTextEl.textContent = text; bannerTextEl.style.display = "inline-block"; bannerTimer = duration; }
@@ -1534,7 +1590,7 @@
             readyCountdownSec--;
             if (readyCountdownSec <= 0) {
               cancelReadyCountdown();
-              if (!gameRunning && gameMode === "online") startMatch();
+              if (!gameRunning && gameMode === "online") openWeaponSelectCountdown();
             } else {
               updateOnlineRosterUI();
             }
@@ -1620,6 +1676,13 @@
       updateOnlineRosterUI();
     }
 
+    function checkOnlineVictory() {
+      if (gameMode !== "online" || !gameRunning || gameOver || !player || !player.alive || !onlineMatchHadOpponents) return;
+      let aliveRemotes = 0;
+      remotePlayers.forEach(rp => { if (rp.inMatch && rp.alive) aliveRemotes++; });
+      if (aliveRemotes === 0) finishMatch(true);
+    }
+
     function handleNetMessage(msg) {
       if (!msg || !msg._from || msg._from === myPlayerId) return;
       const pid = msg._from;
@@ -1630,7 +1693,7 @@
         if (rp) {
           if (rp.visual && rp.visual.sprite) entityGroup.remove(rp.visual.sprite);
           remotePlayers.delete(pid);
-          if (gameRunning) pushKillFeed(`⚪ ${rp.name} salió de la sala`);
+          if (gameRunning) { pushKillFeed(`⚪ ${rp.name} salió de la sala`); checkOnlineVictory(); }
           checkAllReadyAndLaunch();
           updateOnlineRosterUI();
           if (gameRunning) updateHudUI();
@@ -1696,6 +1759,7 @@
         if (gameRunning) {
           ensureRemoteVisual(rp);
           if (rp.visual && rp.visual.sprite) rp.visual.sprite.visible = rp.alive;
+          if (rp.alive) onlineMatchHadOpponents = true;
           if (isNewInMatch) {
             pushKillFeed(`🟢 ${rp.name} entró a El Pueblo`);
             showBanner(`🟢 ¡${rp.name.toUpperCase()} SE UNIÓ A LA PARTIDA!`, 2.2);
@@ -1736,6 +1800,7 @@
           showBanner(`🔥 ¡ELIMINASTE A ${String(msg.victimName || "").toUpperCase()}!`, 2.4);
           updateHudUI();
         }
+        checkOnlineVictory();
       }
     }
 
@@ -1818,6 +1883,8 @@
       disconnectOnlineRoom();
       cancelWeaponSelect();
       gameRunning = false;
+      introPhase = "none";
+      introOverlayEl.classList.remove("active");
       victoryDanceActive = false;
       danceBannerEl.classList.remove("active");
       hudEl.classList.remove("active");
@@ -1859,20 +1926,20 @@
       const perimeterBaseAngle = Math.random() * Math.PI * 2;
       const playerSlotIdx = Math.floor(Math.random() * totalCombatants);
 
-      let spawnX = -14, spawnZ = -32, spawnYaw = 0.48, spawnY = 42, useParachute = true;
+      let spawnX = -14, spawnZ = -32, spawnYaw = 0.48, spawnY = 0, useParachute = false;
       if (gameMode === "bots") {
         // Sala con Bots: all 12 players spawn on the ground evenly spaced around the map perimeter!
         const pAng = perimeterBaseAngle + (playerSlotIdx / totalCombatants) * Math.PI * 2;
         const ps = getPerimeterSpawn(pAng);
         spawnX = ps.x; spawnZ = ps.z; spawnYaw = ps.yaw;
-        spawnY = 0; useParachute = false;
       } else {
-        let tries = 0;
-        do {
-          const ang = Math.random() * Math.PI * 2, r = 14 + Math.random() * 34;
-          spawnX = Math.cos(ang) * r; spawnZ = Math.sin(ang) * r; tries++;
-        } while (collidesAnyBox(spawnX, spawnZ, 2.2) && tries < 25);
-        spawnYaw = Math.atan2(-spawnX, -spawnZ);
+        // Online mode: players also spawn on the ground evenly spaced around the perimeter!
+        const allIds = [myPlayerId, ...Array.from(remotePlayers.keys())].sort();
+        const myIdx = Math.max(0, allIds.indexOf(myPlayerId));
+        const slotCount = Math.max(2, allIds.length);
+        const pAng = (myIdx / slotCount) * Math.PI * 2;
+        const ps = getPerimeterSpawn(pAng);
+        spawnX = ps.x; spawnZ = ps.z; spawnYaw = ps.yaw;
       }
 
       player = {
@@ -1887,6 +1954,7 @@
       };
 
       bots = [];
+      onlineMatchHadOpponents = false;
       const lootWeaponKeys = [...STARTER_WEAPON_IDS, "M1887", "AWM"];
       if (gameMode === "bots") {
         let botIdx = 0;
@@ -1910,11 +1978,24 @@
         // Re-create sprites for already-connected remote players in this room
         remotePlayers.forEach(rp => {
           if (rp.inMatch) {
+            if (rp.alive) onlineMatchHadOpponents = true;
             rp.visual = createStickerSprite();
             rp.visual.sprite.visible = rp.alive;
           }
         });
       }
+
+      // Draw initial sprites so combatants are visible during the 5s map pan & 3s countdown
+      updateStickerSprite(player, true, {
+        showBackpack: true, facing: 1, crouching: false,
+        weapon: getCurrentWeapon(), muzzleFlash: 0, parachute: false, inAir: false
+      });
+      bots.forEach((b) => {
+        updateStickerSprite(b, false, {
+          weapon: WEAPONS[b.weaponId], muzzleFlash: 0, parachute: false,
+          inAir: false, showBackpack: true, facing: 1, showHud: true, hpPct: 1, label: b.name
+        });
+      });
 
       // Scatter 26 Loot Pickups
       for (let i = 0; i < 26; i++) {
@@ -1936,17 +2017,21 @@
       victoryDanceActive = false; victoryDanceElapsed = 0;
       danceBannerEl.classList.remove("active");
       matchStartTime = performance.now(); matchDurationSec = 0;
-      lobbyEl.classList.add("hidden"); startScreenEl.classList.add("hidden"); endModalEl.classList.remove("active"); hudEl.classList.add("active"); sniperScopeEl.classList.remove("active");
+
+      // Start 5-second cinematic map pan followed by 3-second countdown
+      introPhase = "pan";
+      introElapsed = 0;
+      introLastBeepSec = 0;
+      introPanStartAngle = Math.atan2(player.x, player.z) + Math.PI * 0.85;
+      introPanPillEl.textContent = "🗺️ Reconociendo El Pueblo...";
+      introCountdownNumEl.classList.remove("show");
+      introPanBarWrapEl.style.display = "block";
+      introPanBarFillEl.style.width = "100%";
+      introOverlayEl.classList.add("active");
+
+      lobbyEl.classList.add("hidden"); startScreenEl.classList.add("hidden"); endModalEl.classList.remove("active"); hudEl.classList.remove("active"); sniperScopeEl.classList.remove("active");
       gameRunning = true; gameOver = false; netSyncAccum = 0;
       updateWeaponSlotsUI(); updateHudUI();
-      if (gameMode === "online") {
-        const others = Array.from(remotePlayers.values()).filter(r => r.inMatch).length;
-        showBanner(others > 0
-          ? `🌐 SALA ${onlineRoomCode} • ¡${others + 1} JUGADORES EN EL PUEBLO!`
-          : `🌐 SALA ${onlineRoomCode} LISTA • ESPERANDO OTROS JUGADORES`, 4.0);
-      } else {
-        showBanner(`⚔️ ¡PERÍMETRO DE EL PUEBLO! ARMADO CON ${WEAPONS[starterWep].name}`, 3.5);
-      }
     }
 
     // =========================================================================
@@ -1955,7 +2040,7 @@
     const keys = {}, input = { moveX: 0, moveY: 0, aimX: 0, aimY: 0, fireAimX: 0, fireAimY: 0, firing: false };
     window.addEventListener("keydown", (e) => {
       keys[e.code] = true;
-      if (!gameRunning || gameOver) return;
+      if (!gameRunning || gameOver || introPhase !== "none") return;
       if (e.code === "KeyR") startReload();
       if (e.code === "KeyH") useMedkit();
       if (e.code === "KeyC") player.crouching = !player.crouching;
@@ -1969,14 +2054,14 @@
 
     let mouseDragging = false, lastMouseX = 0, lastMouseY = 0;
     gameCanvas.addEventListener("mousedown", (e) => {
-      if (!gameRunning || gameOver) return;
+      if (!gameRunning || gameOver || introPhase !== "none") return;
       sound.init();
       if (e.button === 0) { mouseDragging = true; lastMouseX = e.clientX; lastMouseY = e.clientY; input.firing = true; }
       else if (e.button === 2) toggleAim(true);
     });
     window.addEventListener("mouseup", (e) => { if (e.button === 0) { mouseDragging = false; input.firing = false; } else if (e.button === 2) toggleAim(false); });
     window.addEventListener("mousemove", (e) => {
-      if (!gameRunning || gameOver) return;
+      if (!gameRunning || gameOver || introPhase !== "none") return;
       if (mouseDragging) { applyLookDelta(e.clientX - lastMouseX, e.clientY - lastMouseY); lastMouseX = e.clientX; lastMouseY = e.clientY; }
     });
     gameCanvas.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -1988,8 +2073,8 @@
     }
 
     let lookTouchId = null, lastLookX = 0, lastLookY = 0;
-    gameCanvas.addEventListener("touchstart", (e) => { if (!gameRunning || gameOver) return; sound.init(); for (const t of e.changedTouches) if (lookTouchId === null) { lookTouchId = t.identifier; lastLookX = t.clientX; lastLookY = t.clientY; } }, { passive: false });
-    gameCanvas.addEventListener("touchmove", (e) => { if (!gameRunning || gameOver) return; for (const t of e.changedTouches) if (t.identifier === lookTouchId) { e.preventDefault(); applyLookDelta((t.clientX - lastLookX) * 1.15, (t.clientY - lastLookY) * 1.15); lastLookX = t.clientX; lastLookY = t.clientY; } }, { passive: false });
+    gameCanvas.addEventListener("touchstart", (e) => { if (!gameRunning || gameOver || introPhase !== "none") return; sound.init(); for (const t of e.changedTouches) if (lookTouchId === null) { lookTouchId = t.identifier; lastLookX = t.clientX; lastLookY = t.clientY; } }, { passive: false });
+    gameCanvas.addEventListener("touchmove", (e) => { if (!gameRunning || gameOver || introPhase !== "none") return; for (const t of e.changedTouches) if (t.identifier === lookTouchId) { e.preventDefault(); applyLookDelta((t.clientX - lastLookX) * 1.15, (t.clientY - lastLookY) * 1.15); lastLookX = t.clientX; lastLookY = t.clientY; } }, { passive: false });
     gameCanvas.addEventListener("touchend", (e) => { for (const t of e.changedTouches) if (t.identifier === lookTouchId) lookTouchId = null; });
 
     function bindJoystick(zoneEl, knobEl, onMove, onStart, onEnd, relativeOrigin = false) {
@@ -2095,11 +2180,12 @@
     document.getElementById("btnMuteLobby").addEventListener("click", () => { sound.toggleMute(); syncMuteButtons(); });
     document.getElementById("btnMuteHud").addEventListener("click", () => { sound.toggleMute(); syncMuteButtons(); });
     function returnToLobby() {
-      gameRunning = false; victoryDanceActive = false; localReady = false; cancelReadyCountdown(); cancelWeaponSelect();
+      gameRunning = false; introPhase = "none"; victoryDanceActive = false; localReady = false; cancelReadyCountdown(); cancelWeaponSelect();
       input.firing = false; input.aimX = input.aimY = input.fireAimX = input.fireAimY = 0;
       if (gameMode === "online" && netRoom) {
         sendLobbyPresenceNow();
       }
+      introOverlayEl.classList.remove("active");
       danceBannerEl.classList.remove("active");
       hudEl.classList.remove("active"); endModalEl.classList.remove("active"); sniperScopeEl.classList.remove("active"); lobbyEl.classList.remove("hidden");
       updateOnlineRosterUI();
@@ -2319,24 +2405,25 @@
     function showEndModal(victory, killerName = "", killerWeapon = "", highlightId = null, placedRank = null) {
       const titleEl = document.getElementById("endTitle"), subEl = document.getElementById("endSub"), playAgainEl = document.getElementById("btnPlayAgain");
       const dmgTakenRounded = Math.round(player.damageTaken || 0);
-      if (gameMode === "online") {
+      if (victory) {
+        titleEl.textContent = "¡VOYAAAA!";
+        titleEl.classList.remove("defeat");
+        const topNote = placedRank ? ` • ¡Entraste al puesto #${placedRank} del Top 10!` : "";
+        subEl.textContent = gameMode === "online"
+          ? `¡${player.name} ganó la sala ${onlineRoomCode} con ${player.charDef.name}!${topNote}`
+          : `¡${player.name} ganó en El Pueblo con ${player.charDef.name}!${topNote}`;
+        document.getElementById("statRank").textContent = "#1";
+        playAgainEl.textContent = "Jugar de nuevo";
+        sound.playVictory();
+      } else if (gameMode === "online") {
         titleEl.textContent = "ELIMINADO"; titleEl.classList.add("defeat");
         subEl.textContent = killerName ? `Te eliminó ${killerName} con ${killerWeapon}.` : "Caíste en la sala online.";
         document.getElementById("statRank").textContent = onlineRoomCode;
-        playAgainEl.textContent = "🪂 Volver a caer";
+        playAgainEl.textContent = "⚔️ Volver a jugar";
       } else {
-        const rank = victory ? 1 : bots.filter(b => b.alive).length + 1;
-        if (victory) {
-          titleEl.textContent = "¡VOYAAAA!";
-          titleEl.classList.remove("defeat");
-          const topNote = placedRank ? ` • ¡Entraste al puesto #${placedRank} del Top 10!` : "";
-          subEl.textContent = `¡${player.name} ganó en El Pueblo con ${player.charDef.name}!${topNote}`;
-          sound.playVictory();
-        } else {
-          titleEl.textContent = "ELIMINADO";
-          titleEl.classList.add("defeat");
-          subEl.textContent = `${player.name}, quedaste en el puesto #${rank} de 12.`;
-        }
+        const rank = bots.filter(b => b.alive).length + 1;
+        titleEl.textContent = "ELIMINADO"; titleEl.classList.add("defeat");
+        subEl.textContent = `${player.name}, quedaste en el puesto #${rank} de 12.`;
         document.getElementById("statRank").textContent = "#" + rank;
         playAgainEl.textContent = "Jugar de nuevo";
       }
@@ -2416,14 +2503,92 @@
     function finishMatch(victory, killerName = "", killerWeapon = "") {
       if (gameOver) return;
       gameOver = true;
+      introPhase = "none";
+      introOverlayEl.classList.remove("active");
       input.firing = false; input.aimX = input.aimY = input.fireAimX = input.fireAimY = 0;
       sniperScopeEl.classList.remove("active");
       matchDurationSec = Math.max(1, Math.round((performance.now() - matchStartTime) / 1000));
 
-      if (victory && gameMode !== "online") {
+      if (victory) {
         startVictoryDance();
       } else {
         showEndModal(false, killerName, killerWeapon, null, null);
+      }
+    }
+
+    function updateMatchIntro(dt) {
+      introElapsed += dt;
+      if (introPhase === "pan") {
+        const t = Math.min(1, introElapsed / INTRO_PAN_DURATION);
+        introPanBarFillEl.style.width = ((1 - t) * 100).toFixed(1) + "%";
+        const remPan = Math.max(1, Math.ceil(INTRO_PAN_DURATION - introElapsed));
+        introPanPillEl.textContent = `🗺️ Reconociendo El Pueblo... (${remPan}s)`;
+
+        // Smooth aerial pan around El Pueblo, gliding down toward player on the perimeter in final 1.2s
+        const ang = introPanStartAngle + t * Math.PI * 1.15;
+        const r = 64 - t * 24;
+        const panX = Math.sin(ang) * r;
+        const panY = 30 - t * 14;
+        const panZ = Math.cos(ang) * r;
+
+        if (t < 0.76) {
+          camera.position.set(panX, panY, panZ);
+          camera.lookAt(0, 3.5, 0);
+        } else {
+          const blend = (t - 0.76) / 0.24;
+          const ease = blend * blend * (3 - 2 * blend);
+          const camEnd = updateCameraBasis();
+          camera.position.set(
+            panX + (camEnd.x - panX) * ease,
+            panY + (camEnd.y - panY) * ease,
+            panZ + (camEnd.z - panZ) * ease
+          );
+          camera.lookAt(
+            (player.x) * ease,
+            3.5 + (player.y + 1.5 - 3.5) * ease,
+            (player.z) * ease
+          );
+        }
+
+        if (introElapsed >= INTRO_PAN_DURATION) {
+          introPhase = "countdown";
+          introElapsed = 0;
+          introLastBeepSec = 0;
+          introPanPillEl.textContent = "⚔️ ¡PREPÁRATE EN EL PERÍMETRO!";
+          introPanBarWrapEl.style.display = "none";
+          introCountdownNumEl.textContent = "3";
+          introCountdownNumEl.classList.add("show");
+          sound.playCountdownBeep(false);
+          introLastBeepSec = 3;
+        }
+      } else if (introPhase === "countdown") {
+        updateCameraBasis();
+        const remSec = Math.ceil(INTRO_COUNTDOWN_DURATION - introElapsed);
+        if (remSec > 0 && remSec !== introLastBeepSec) {
+          introLastBeepSec = remSec;
+          introCountdownNumEl.classList.remove("show");
+          void introCountdownNumEl.offsetWidth;
+          introCountdownNumEl.textContent = String(remSec);
+          introCountdownNumEl.classList.add("show");
+          sound.playCountdownBeep(false);
+        }
+        if (introElapsed >= INTRO_COUNTDOWN_DURATION) {
+          introPhase = "none";
+          introOverlayEl.classList.remove("active");
+          introCountdownNumEl.classList.remove("show");
+          sound.playCountdownBeep(true);
+          matchStartTime = performance.now();
+          hudEl.classList.add("active");
+          const curW = getCurrentWeapon();
+          if (gameMode === "online") {
+            const others = Array.from(remotePlayers.values()).filter(r => r.inMatch).length;
+            showBanner(others > 0
+              ? `🌐 ¡A LA BATALLA! SALA ${onlineRoomCode} • ${curW.name}`
+              : `🌐 SALA ${onlineRoomCode} • ARMADO CON ${curW.name}`, 3.2);
+          } else {
+            showBanner(`⚔️ ¡A LA BATALLA! ARMADO CON ${curW.name}`, 3.2);
+          }
+        }
       }
     }
 
@@ -2531,9 +2696,31 @@
           if (item.kind === "medkit") { player.medkits++; sound.playPickup(); showBanner("🩹 +1 BOTIQUÍN • Toca 'CURAR VIDA' para +55 HP", 2.4); entityGroup.remove(item.visual.group); lootItems.splice(i, 1); }
           else if (item.kind === "armor" && player.armor < player.maxArmor) { player.armor = Math.min(player.maxArmor, player.armor + 45); sound.playPickup(); showBanner("🛡 CHALECO +45 ESCUDO • Protege contra balas", 2.4); entityGroup.remove(item.visual.group); lootItems.splice(i, 1); }
           else if (item.kind === "weapon") {
-            const w = WEAPONS[item.weaponId], existing = player.weapons.find(x => x.id === item.weaponId);
-            if (existing) { existing.reserve += w.magSize * 2; sound.playPickup(); showBanner(`📦 +${w.magSize * 2} BALAS para ${w.name} (${w.roleEs})`, 2.0); }
-            else { const replaceIdx = player.weapons.length < 2 ? 1 : (player.activeSlot === 0 ? 1 : 0); player.weapons[replaceIdx] = createWeaponState(item.weaponId); sound.playPickup(); showBanner(`🔫 EQUIPASTE ${w.name} (${w.roleEs}) — ${w.descEs}`, 2.6); updateWeaponSlotsUI(); }
+            const w = WEAPONS[item.weaponId];
+            const existingIdx = player.weapons.findIndex(x => x.id === item.weaponId);
+            if (existingIdx >= 0) {
+              player.weapons[existingIdx].reserve += w.magSize * 2;
+              selectSlot(existingIdx);
+              sound.playPickup();
+              showBanner(`📦 +${w.magSize * 2} BALAS • ACTIVASTE ${w.name} (${w.roleEs})`, 2.2);
+            } else {
+              const targetIdx = player.weapons.length < 2 ? 1 : player.activeSlot;
+              player.weapons[targetIdx] = createWeaponState(item.weaponId);
+              player.activeSlot = targetIdx;
+              player.reloadTimer = 0;
+              toggleAim(false);
+              sound.playPickup();
+              showBanner(`🔫 ACTIVASTE ${w.name} (${w.roleEs}) — ${w.descEs}`, 2.6);
+              updateWeaponSlotsUI();
+            }
+            // Refresh character sprite immediately so the new weapon design renders right away
+            if (player.visual && player.visual.sprite && player.visual.sprite.visible) {
+              updateStickerSprite(player, true, {
+                showBackpack: true, facing: player.facing, crouching: player.crouching,
+                weapon: getCurrentWeapon(), muzzleFlash: player.muzzleFlash,
+                parachute: false, inAir: player.y > 0.2
+              });
+            }
             entityGroup.remove(item.visual.group); lootItems.splice(i, 1);
           }
           updateHudUI();
@@ -2577,6 +2764,7 @@
             if (rp.visual && rp.visual.sprite) entityGroup.remove(rp.visual.sprite);
             remotePlayers.delete(pid);
             pushKillFeed(`⚪ ${rp.name} salió de la sala`);
+            checkOnlineVictory();
             updateOnlineRosterUI();
             return;
           }
@@ -2810,6 +2998,9 @@
           updateVictoryDance(dt);
           renderer.render(scene, camera);
           renderFXOverlay(dt);
+        } else if (introPhase !== "none") {
+          updateMatchIntro(dt);
+          renderer.render(scene, camera);
         } else {
           const camBasis = updateCameraBasis();
           if (!gameOver) updateSimulation(dt, camBasis);
